@@ -1,0 +1,4 @@
+# installed by npm install
+node_modules/
+# build output: recreate with  npm run build
+dist/
