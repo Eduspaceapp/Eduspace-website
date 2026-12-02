@@ -210,7 +210,7 @@ assertInlineSafe('js/intro.js', intro);
 const cssFile = emit('assets/styles.css', await minify(font.css + '\n' + read('css/styles.css'), 'css'));
 const vendorFile = emit('assets/vendor.js', vendorJS());
 const appFile = emit('assets/app.js', await minify(['js/shared.js', 'js/mockups.js', 'js/main.js'].map(read).join('\n;\n'), 'js',
-  { define: { EDUSPACE_DEV: 'false' } }));
+  { define: { 'window.EDUSPACE_DEV': 'false' } }));
 
 const abs = (rel) => siteUrl + '/' + rel;
 const head = [

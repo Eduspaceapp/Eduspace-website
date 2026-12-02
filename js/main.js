@@ -28,11 +28,10 @@
   var $$ = function (s, el) { return Array.prototype.slice.call((el || document).querySelectorAll(s)); };
   var esc = S.esc;
 
-  /* global EDUSPACE_DEV */
-  // debug URL options: the production build defines EDUSPACE_DEV as false, which removes them
-  var params = new URLSearchParams(typeof EDUSPACE_DEV !== 'undefined' && !EDUSPACE_DEV ? '' : location.search);
-  var DEBUG_P = params.has('p');
-  var DEBUG = DEBUG_P || params.has('y');
+  // debug URL options: the production build replaces window.EDUSPACE_DEV with false,
+  // so the minifier removes them; in the preview it is undefined, so they work
+  var DEBUG_P = window.EDUSPACE_DEV !== false && new URLSearchParams(location.search).has('p');
+  var DEBUG = window.EDUSPACE_DEV !== false && (DEBUG_P || new URLSearchParams(location.search).has('y'));
 
   var hasGsap = !!(window.gsap && window.ScrollTrigger && window.MotionPathPlugin);
   if (hasGsap) gsap.registerPlugin(ScrollTrigger, MotionPathPlugin);
@@ -498,7 +497,8 @@
     build();
     if (!hasGsap) return;
     ScrollTrigger.refresh();
-    if (!DEBUG) return;
+    if (window.EDUSPACE_DEV === false || !DEBUG) return;   // production: always returns here
+    var params = new URLSearchParams(location.search);
     if (DEBUG_P) { if (heroTL) heroTL.progress(parseFloat(params.get('p'))); return; }
     window.scrollTo(0, parseFloat(params.get('y')) || 0);
     ScrollTrigger.update();

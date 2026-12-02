@@ -27,15 +27,19 @@ There is no `requirements.txt`: nothing here is Python.
 
 ## Build and publish
 
-1. Set the live address in **`site.config.json`**: `"siteUrl": "https://the-domain"`. It is used
-   for the canonical URL, the link-preview image and `sitemap.xml`. (Building without it
-   works, with a warning, for testing.)
+1. Set the live address in **`site.config.json`**: `"siteUrl": "https://the-domain"`. It is
+   already set to **`https://eduspace.careers`** (no `www.`: the `.htaccess` redirects `www.`
+   to it). It is used for the canonical URL, the link-preview image and `sitemap.xml`.
+   (Building without it works, with a warning, for testing.)
 2. `npm run build`. The build **stops with a list of problems** if the content is not ready
    for the public: placeholder reviews, a nav link to a missing section, a button without a
    link, a non-https link.
 3. Upload **the contents of `dist/site/`** (including the hidden `.htaccess`) to the domain's
    folder on the server, replacing what is there. Nothing else from this project goes on
-   the server.
+   the server. On the Krystal cPanel account that folder is **`/eduspace.careers`** (its own
+   folder, not `public_html`, so this `.htaccess` cannot affect the other sites). In File
+   Manager, turn on *Settings → Show Hidden Files* to see `.htaccess`. Turn on SSL
+   (AutoSSL / Let's Encrypt) for the domain before uploading: the site redirects to https.
 
 What `dist/site/` contains, and why:
 

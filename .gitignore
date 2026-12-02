@@ -2,3 +2,28 @@
 node_modules/
 # build output: recreate with  npm run build
 dist/
+
+# secrets and local settings: never commit these
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# Python (not used by this project)
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# OS and editor junk
+.DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.swp
+*~
+.idea/
+npm-debug.log*
