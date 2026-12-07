@@ -63,7 +63,7 @@
   /* ---------- edit bar ---------- */
   function linkFields() {
     var f = [['links.signup', 'Sign up (Get started buttons)'], ['links.login', 'Log in (nav, final section, footer)'],
-      ['links.booking', 'Booking calendar (Calendly)'], ['links.mainSite', 'Eduspace main site']];
+      ['links.booking', 'Booking calendar (HubSpot)'], ['links.mainSite', 'Eduspace main site']];
     C.tools.forEach(function (t, i) { if (t.cta) f.push(['tools.' + i + '.href', 'Tool button: ' + t.short]); });
     C.footer.links.forEach(function (l, i) { if (l.href) f.push(['footer.links.' + i + '.href', 'Footer link: ' + l.label]); });
     return f;

@@ -26,13 +26,13 @@ window.EDUSPACE_CONTENT = {
     // Joined with spaces it is used for the page title, link previews,
     // the og-image and the footer.
     tagline: ['Your', 'One-Stop', 'Career Shop'],
-    color: '#f40000'   // the wing red: browser theme colour and the booking calendar's accent
+    color: '#bc0808'   // the brand red: browser theme colour
   },
 
   links: {
     signup: 'https://ai.eduspace.app/signup',
     login: 'https://ai.eduspace.app/login',
-    booking: 'https://calendly.com/jabez-eduspace/quick-chat',   // must be a calendly.com link
+    booking: 'https://meetings.hubspot.com/eduspace/careers',   // must be a meetings.hubspot.com link
     mainSite: 'https://eduspace.app/'
     // Each tool's own button link is its  href  in the tools list below.
   },
@@ -50,7 +50,7 @@ window.EDUSPACE_CONTENT = {
 
   nav: [
     { label: 'Tools', to: 'tools' },
-    { label: '1:1 Guidance', to: 'mentoring' },
+    { label: '1 to 1 Guidance', to: 'mentoring' },
     { label: 'Reviews', to: 'reviews' },
     { label: 'How it works', to: 'how' }
   ],
@@ -227,40 +227,38 @@ window.EDUSPACE_CONTENT = {
     }
   ],
 
-  // 1:1 Expert Guidance. Never name an individual expert here.
+  // 1 to 1 Expert Guidance. Never name an individual expert here.
   mentoring: {
-    kicker: 'Humans need humans',
-    title: 'Stuck? Talk to a [[real expert.]]',   // words inside [[ ]] are shown in red
-    intro: 'The tools give you a strong start. When you want expert eyes on your career, book a free 1:1 call. Tell us where you’re stuck and leave with a plan made for you.',
+    kicker: 'Expert support, one to one',
+    title: 'Talk to a [[career expert.]]',   // words inside [[ ]] are shown in red
+    intro: 'Want something more premium? Our team works on helping you personalize your job search to your needs and requirements of your dream job. We at Eduspace have 150+ professionals who can work with you 1 to 1 to mentor, guide and train you. We’re not a recruitment agency or consultancy.',
     steps: [
-      { title: 'Book a free call', text: 'Pick any open slot that suits you.' },
-      { title: 'Talk 1:1 with an expert', text: 'Your resume, your target roles, where you’re stuck.' },
-      { title: 'Get your plan', text: 'Personal suggestions, and the right service or tool for you.' }
+      { title: 'Book a call', text: 'Choose a time that suits you.' },
+      { title: 'Talk 1 to 1 with an expert', text: 'Discuss your resume, your target roles and where you are stuck.' },
+      { title: 'Get your plan', text: 'Personalised recommendations, including the services or tools that suit you.' }
     ],
     helpTitle: 'How we can help',
     // One line each. State nothing beyond what the service is: no numbers, guarantees or success rates.
     services: [
-      { name: 'Resume review', text: 'An expert reads your resume and tells you what to fix first.' },
-      { name: 'CV, cover letter and LinkedIn', text: 'All three rebuilt with you, telling one story.' },
-      { name: 'Guided job search', text: 'Regular 1:1 support while you apply.' },
-      { name: 'Interview prep', text: 'Mock interviews and feedback for the role you’re going for.' },
-      { name: 'Visa sponsorship support', text: 'Guidance for jobseekers who need a sponsor.' }
+      { name: 'Resume review', text: 'An expert reviews your resume and tells you what to improve first.' },
+      { name: 'Resume, cover letter and LinkedIn', text: 'All three rewritten with you, so they tell one consistent story.' },
+      { name: 'Guided job search', text: 'Regular 1 to 1 support while you apply.' },
+      { name: 'Interview preparation', text: 'Mock interviews and feedback for the role you are applying for.' },
+      { name: 'Visa sponsorship support', text: 'Guidance for jobseekers who need visa sponsorship.' },
+      { name: 'Personalized job search strategy', text: 'Our experts will work with you and define a 30, 60 and 90 day plan. Along with a strategy to get you hired in your dream job.' }
     ],
-    free: 'Every call is free.',
     booking: {
-      title: 'Book your free call',
-      sub: 'Choose a time that works for you. It takes about a minute.',
-      load: 'See available slots',
-      note: 'Opens our booking calendar, powered by Calendly.',
+      title: 'Book your 1 to 1 career call',
+      sub: 'Choose a time that suits you. It takes about a minute.',
+      load: 'Book your call',
       loading: 'Loading the calendar…',
-      fallback: 'Open the calendar in a new tab',
-      frameTitle: 'Book a free 1:1 call with an Eduspace career expert (Calendly)'
+      frameTitle: 'Book your 1 to 1 career call with an Eduspace career expert (booking calendar)'
     }
   },
 
   reviews: {
     title: 'Real people. [[Real career moves.]]',   // words inside [[ ]] are shown in red
-    sub: 'What people say after working 1:1 with our career experts.',
+    sub: 'What people say after working 1 to 1 with our career experts.',
     more: 'Show more reviews',   // phones show the first 4, then this button
     // Real reviews only, used with the person's permission. Empty the list to hide the section.
     items: [
@@ -317,12 +315,6 @@ window.EDUSPACE_CONTENT = {
         role: 'Customer Service Assistant',
         rating: 4.8,
         quote: 'Great communication and advice. All done fairly quick.'
-      },
-      {
-        name: 'Jake Nurse',
-        role: 'Logistics & Operations Leader',
-        rating: 5,
-        quote: 'Fast and efficient service 👌'
       }
     ],
     // Anonymous: no names, salaries or offer letters. Each is { source, quote }.
@@ -356,9 +348,8 @@ window.EDUSPACE_CONTENT = {
 
   cta: {
     title: 'Your journey starts here.',
-    sub: 'Create your Eduspace AI account and start with the tool you need today.',
-    primary: { label: 'Get started', link: 'signup' },
-    secondary: { label: 'Log in', link: 'login' }
+    sub: 'Create your Eduspace AI account and start with the tool you need most today.',
+    primary: { label: 'Get started', link: 'signup' }
   },
 
   footer: {

@@ -58,13 +58,13 @@ What `dist/site/` contains, and why:
   Content-Security-Policy that only allows files from this server. **Adding analytics or any
   outside script later means adding its domain to that policy**: `csp()` in `tools/build.mjs`,
   and to the CSP check below it, which refuses anything else.
-- **Calendly (booking calendar):** the policy's only outside source is
-  `frame-src https://calendly.com`, for the 1:1 booking calendar. It is a plain `<iframe>`
-  (no Calendly script on our page) and it loads **only when the visitor presses "See available
-  slots"**: before that, nothing is requested from Calendly and it sets no cookies. Calendly's
-  own sub-frames (Stripe, reCAPTCHA) are covered by Calendly's policy, not ours, so nothing
-  else is needed. Tested in Chrome: no CSP errors before or after loading it. The build
-  stops if `frame-src` ever lists anything but a calendly.com host.
+- **HubSpot meetings (booking calendar):** the policy's only outside source is
+  `frame-src https://meetings.hubspot.com`, for the 1 to 1 booking calendar. It is a plain `<iframe>`
+  (no HubSpot script on our page) and it loads **only when the visitor presses "Book your
+  call"**: before that, nothing is requested from HubSpot and it sets no cookies. HubSpot's
+  own scripts run inside its frame and are covered by HubSpot's policy, not ours, so nothing
+  else is needed. The build stops if `frame-src` ever lists anything but a
+  meetings.hubspot.com host.
 - `robots.txt` and `sitemap.xml`.
 
 `dist/preview/eduspace-landing.html` is one self-contained file with the editor, for the
@@ -79,14 +79,14 @@ templates (`js/render.js`) and the editor all read:
 |---|---|
 | `brand.tagline` | The tagline, one entry per hero line (the last line is red): `['Your', 'One-Stop', 'Career Shop']`. Joined, it is the page title, link-preview text, og-image and footer note |
 | `links.signup` | Sign-up page: "Get started" buttons, tools without their own link |
-| `links.login` | `https://ai.eduspace.app/login`: the nav button, the final section and the footer |
-| `links.booking` | The Calendly page for free 1:1 calls (must be `https://calendly.com/...`). The inline calendar and the "new tab" link are both built from it |
+| `links.login` | `https://ai.eduspace.app/login`: the nav button and the footer |
+| `links.booking` | The HubSpot meetings page for free 1 to 1 calls (must be `https://meetings.hubspot.com/...`). The inline calendar and the "Book your call" button (a plain link without JavaScript) are both built from it |
 | `links.mainSite` | eduspace.app |
 | `sections` | Section ids, defined once. Nav items and buttons say `to: 'mentoring'`; tools are reached by their own `id` (e.g. `to: 'assessment'`) |
 
 Buttons and footer items point at a link by key (`link: 'login'`), never by a copied URL.
 A tool with `comingSoon: true` shows a "Coming soon" badge and no button. Only describe what
-the tools and services really do; the 1:1 section never names an individual expert.
+the tools and services really do; the 1 to 1 section never names an individual expert.
 
 You can also edit on the page itself: open the preview with `?edit` at the end of the URL
 (e.g. `index.html?edit`; the shared Claude link shows it automatically), press **Edit text**
@@ -104,7 +104,7 @@ again and upload the new `dist/site/`.
 ## Reviews
 
 Only real quotes from real people, used with their written permission (keep it on file).
-They are about the 1:1 service, so they carry no tool labels.
+They are about the 1 to 1 service, so they carry no tool labels.
 
 **To add a review**, add one entry to `reviews.items` in `js/content.js`, exactly as the person
 wrote it:
@@ -133,12 +133,12 @@ then also remove the Reviews item from `nav` (the build refuses it).
 - any `href="#..."` on the page (or in the editor's page) has no element with that id, or a
   nav item or button points to a key that is not in `sections` or a tool id;
 - `links.signup`, `links.login`, `links.booking` or `links.mainSite` is empty or not https,
-  or `links.booking` is not on calendly.com; or a button/footer item names a link key that
+  or `links.booking` is not on meetings.hubspot.com; or a button/footer item names a link key that
   does not exist;
 - a review is missing its name, role, rating or quote, a rating is not a number from 1 to 5,
   a visa story is missing its source or quote, or any of them is still placeholder text
   ("Paste a real review here", "Reviewer name", ...);
-- the Content-Security-Policy frames anything but Calendly, or allows anything outside
+- the Content-Security-Policy frames anything but HubSpot meetings, or allows anything outside
   this server in any other directive;
 - a tool is incomplete (no name, no points, a button on a "Coming soon" tool, ...).
 
@@ -151,7 +151,7 @@ then also remove the Reviews item from `nav` (the build refuses it).
 | `css/styles.css` | All styles. Colour tokens are at the top |
 | `js/mockups.js` | The ten tool mockups (keyed by tool id) and their scroll animations |
 | `js/render.js` | Page templates: content + mockups → HTML. Used by the build and the editor |
-| `js/main.js` | Runtime: adds motion to the HTML (hero fold, plane flight, journey trail, the 1:1 steps line, hover effects), the one in-page scroll helper, the click-to-load booking calendar and "Show more reviews" |
+| `js/main.js` | Runtime: adds motion to the HTML (hero fold, plane flight, journey trail, the 1 to 1 steps line, hover effects), the one in-page scroll helper, the click-to-load booking calendar and "Show more reviews" |
 | `js/shared.js` | Helpers used by both: HTML escaping, paper-plane geometry |
 | `js/intro.js` | Tiny head script: hides the hero until its intro animation starts (max 3s) |
 | `js/editor.js` | Preview only: renders the preview, edit mode, Save for everyone, Copy content.js |
@@ -168,14 +168,14 @@ then also remove the Reviews item from `nav` (the build refuses it).
   Lenis scrolls there; on touch, the browser's own smooth `scrollIntoView` (Lenis never runs
   on touch, so phone scrolling is native). Both stop below the fixed nav, using the targets'
   CSS `scroll-margin-top`; without JavaScript the plain anchors use the same margin.
-- 1:1 guidance: the red line joining the three steps draws in as you scroll; each number fills
+- 1 to 1 guidance: the red line joining the three steps draws in as you scroll; each number fills
   red when reached.
 - Hero: the resume sheet folds (with a small glitch shake) into a paper plane in the
   wing's three reds, breaks the notebook's red margin line and flies off. The plane then
   follows a dotted trail through every tool, banking and leaving red puffs; each number
   badge pings as it passes.
 - Hover: headline words and hero letters float up, headlines glitch (red/black split),
-  links and kickers scramble, buttons are magnetic, mockups tilt in 3D, a red cursor ring
+  kickers and tool chips scramble, nav links, the final button and footer links hop, buttons are magnetic, mockups tilt in 3D, a red cursor ring
   follows the mouse. Mockups, steps and the mascot bob gently all the time.
 - The tool-name ribbon loops as a marquee and leans with scroll speed. Reviews never auto-scroll.
 - Motion always plays: there is no pause button and the system "reduce motion" setting is ignored. Only edit mode (preview) shows a static page
@@ -183,23 +183,20 @@ then also remove the Reviews item from `nav` (the build refuses it).
 
 ## Colour theory
 
-Three colours only, from the mascot:
+Three colours only: white, black and the brand red:
 
 | Token | Hex | Where |
 |---|---|---|
 | White | `#FFFFFF` | ~60%: page background, cards. Pure white, no cream |
 | Black | `#000000` | ~30%: text, reviews band, CTA card, dark chips |
-| Wing red `--red` | `#F40000` | ~10%: the brand moment. Big fields, the plane, lines, large text, big buttons |
-| Wing mid `--red-mid` | `#BC0808` | small red text on white and small buttons (6.6:1, passes AA) |
-| Wing shadow `--red-shade` | `#800404` | hovers, depth, panel gradients |
+| Brand red `--red` / `--red-mid` | `#BC0808` | ~10%: primary CTAs and highlights. Big fields, the plane, lines, red text (6.6:1 on white, passes AA) |
+| Red shade `--red-shade` | `#800404` | hovers, depth, panel gradients |
 
 Why it works: the 60-30-10 split keeps red rare, so it reads as the brand rather than as
 noise. Black and white are neutral, so the red is the only hue and has nothing to clash
-with. The three reds are the wing's own highlight, mid-tone and shadow, sampled from the
-mascot image, so panels shade from `#F40000` to `#800404` like the wing does.
+with. Panels shade from the brand red `#BC0808` to its darker shade `#800404`.
 
-Contrast: white on `#F40000` is 4.3:1, so it is used only for large or bold text (19px+
-bold); smaller text on red uses `#BC0808` behind it, or black. Two neutral greys support
+Contrast: white on `#BC0808` is 6.6:1, so text of any size can sit on the red. Two neutral greys support
 the three colours: `#E6E6E6` hairlines and `#4D4D4D` secondary text (8.4:1).
 
 ## Debug (preview only; removed from the production build)

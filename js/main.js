@@ -10,7 +10,7 @@
                notebook's red margin line and flies off the page (pinned)
    - journey   the plane follows a dotted red trail through every tool
    - mockups   each tool mockup plays its own workflow, scrubbed by scroll
-   - guidance  the 1:1 steps' red line draws in with scroll
+   - guidance  the 1 to 1 steps' red line draws in with scroll
    - hover     letters/words float, headlines glitch, links scramble,
                buttons are magnetic, mockups tilt, a red cursor ring follows
    Always on (with or without motion): the one in-page scroll helper, the
@@ -224,8 +224,8 @@
   });
 
   /* =====================================================================
-     BOOKING: the Calendly calendar loads only when asked (privacy: no request
-     to Calendly and no cookies before the click). The button is a real link to
+     BOOKING: the HubSpot calendar loads only when asked (privacy: no request
+     to HubSpot and no cookies before the click). The button is a real link to
      the calendar, so without JavaScript it opens it in a new tab instead.
      ===================================================================== */
   document.addEventListener('click', function (e) {
@@ -235,7 +235,7 @@
     e.preventDefault();
     var frame = document.createElement('iframe');
     frame.className = 'book-frame';
-    frame.src = box.getAttribute('data-embed') + '&embed_domain=' + encodeURIComponent(location.hostname);
+    frame.src = box.getAttribute('data-embed');
     frame.title = box.getAttribute('data-title');
     frame.setAttribute('loading', 'lazy');
     box.replaceChildren(frame);
@@ -286,7 +286,7 @@
   function on(el, type, fn, offs) { el.addEventListener(type, fn); offs.push(function () { el.removeEventListener(type, fn); }); }
 
   function interactions(offs) {
-    // scramble: nav links, kickers, tool chips, footer links (only the aria-hidden copy changes)
+    // scramble: kickers, tool chips (only the aria-hidden copy changes)
     $$('[data-scramble]').forEach(function (el) {
       offs.push(dual(el, esc(el.textContent)));
       var vis = $('.vis', el);
@@ -321,10 +321,11 @@
     $$('[data-mag]').forEach(function (el) {
       var xTo = gsap.quickTo(el, 'x', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
       var yTo = gsap.quickTo(el, 'y', { duration: 0.5, ease: 'elastic.out(1, 0.4)' });
+      var k = el.getAttribute('data-mag') === 'soft' ? 0.3 : 1;   // the final section's buttons move less
       on(el, 'pointermove', function (e) {
         var r = el.getBoundingClientRect();
-        xTo((e.clientX - r.left - r.width / 2) * 0.3);
-        yTo((e.clientY - r.top - r.height / 2) * 0.4);
+        xTo((e.clientX - r.left - r.width / 2) * 0.3 * k);
+        yTo((e.clientY - r.top - r.height / 2) * 0.4 * k);
       }, offs);
       on(el, 'pointerleave', function () { xTo(0); yTo(0); }, offs);
     });
@@ -483,7 +484,7 @@
         }
       });
 
-      /* ---- 1:1 expert guidance: the red line draws through the steps as you scroll ---- */
+      /* ---- 1 to 1 expert guidance: the red line draws through the steps as you scroll ---- */
       gsap.from(['.m-kicker', '.mentoring .section-title', '.m-intro'], { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '.mentoring', start: 'top 75%' } });
       gsap.fromTo('.m-seg', { scaleY: 0 }, { scaleY: 1, ease: 'none', stagger: 0.5, scrollTrigger: { trigger: '.m-steps', start: 'top 70%', end: 'bottom 60%', scrub: 0.6 } });
       $$('.m-step').forEach(function (st) {

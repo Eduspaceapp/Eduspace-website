@@ -81,8 +81,8 @@ const pageDescription = `${tagline}. ${config.description}`;
 
 /* ---------- Content-Security-Policy: one object, the only place a source is allowed ----------
    Everything comes from this server, except the booking calendar, which may be framed
-   from Calendly (and only after the visitor presses "See available slots"). */
-const FRAME_HOSTS = /^https:\/\/([a-z0-9-]+\.)*calendly\.com$/;
+   from HubSpot meetings (and only after the visitor presses "Book your call"). */
+const FRAME_HOSTS = /^https:\/\/meetings(-[a-z0-9]+)?\.hubspot\.com$/;
 const csp = (scriptHash) => ({
   'default-src': ["'self'"],
   'script-src': ["'self'", `'${scriptHash}'`],
@@ -90,7 +90,7 @@ const csp = (scriptHash) => ({
   'img-src': ["'self'", 'data:'],
   'font-src': ["'self'"],
   'connect-src': ["'self'"],
-  'frame-src': ['https://calendly.com'],
+  'frame-src': ['https://meetings.hubspot.com'],
   'object-src': ["'none'"],
   'base-uri': ["'self'"],
   'form-action': ["'self'"],
@@ -111,8 +111,8 @@ function checkContent() {
   for (const k of ['signup', 'login', 'booking', 'mainSite']) {
     if (!https(C.links[k])) errors.push(`links.${k} must be a full https:// URL (got "${C.links[k] || ''}")`);
   }
-  if (https(C.links.booking) && new URL(C.links.booking).hostname !== 'calendly.com') {
-    errors.push(`links.booking must be a https://calendly.com/... link (got "${C.links.booking}")`);
+  if (https(C.links.booking) && new URL(C.links.booking).hostname !== 'meetings.hubspot.com') {
+    errors.push(`links.booking must be a https://meetings.hubspot.com/... link (got "${C.links.booking}")`);
   }
   const linkRef = (where, item) => {
     if (item.link && !(item.link in C.links)) errors.push(`${where}: link "${item.link}" is not a key in links`);
@@ -120,13 +120,13 @@ function checkContent() {
   };
   linkRef('navAction', C.navAction);
   linkRef('cta.primary', C.cta.primary);
-  linkRef('cta.secondary', C.cta.secondary);
+  if (C.cta.secondary) linkRef('cta.secondary', C.cta.secondary);
   C.footer.links.forEach((l, i) => linkRef(`footer.links[${i}] (${l.label})`, l));
   // tagline: three hero rows, shared by the title, link previews and the footer
   if (!Array.isArray(C.brand.tagline) || !C.brand.tagline.length || C.brand.tagline.some((l) => !String(l).trim())) {
     errors.push('brand.tagline must be a list of hero lines, none empty');
   }
-  if (!/^#[0-9a-f]{6}$/i.test(C.brand.color || '')) errors.push('brand.color must be a hex colour like #f40000');
+  if (!/^#[0-9a-f]{6}$/i.test(C.brand.color || '')) errors.push('brand.color must be a hex colour like #bc0808');
   C.tools.forEach((t, i) => {
     const at = `tools[${i}] (${t.short || t.id})`;
     for (const f of ['id', 'number', 'short', 'stage', 'name', 'summary']) if (!t[f]) errors.push(`${at}: "${f}" is empty`);
@@ -191,9 +191,9 @@ function checkOutput(policy) {
   for (const [name, text] of shipped) {
     for (const s of RETIRED_TEXT) if (text.toLowerCase().includes(s.toLowerCase())) errors.push(`${name} contains retired text "${s}"`);
   }
-  // 3. the CSP frames nothing but Calendly, and nothing else is loosened
+  // 3. the CSP frames nothing but HubSpot meetings, and nothing else is loosened
   const frames = policy['frame-src'] || [];
-  if (!frames.length || frames.some((s) => !FRAME_HOSTS.test(s))) errors.push(`CSP frame-src may only list https://calendly.com hosts (got "${frames.join(' ')}")`);
+  if (!frames.length || frames.some((s) => !FRAME_HOSTS.test(s))) errors.push(`CSP frame-src may only list https://meetings.hubspot.com hosts (got "${frames.join(' ')}")`);
   const allowed = { 'script-src': /^'self'$|^'sha256-[A-Za-z0-9+/=]+'$/, 'style-src': /^'self'$|^'unsafe-inline'$/, 'img-src': /^'self'$|^data:$/, 'object-src': /^'none'$/ };
   for (const [dir, sources] of Object.entries(policy)) {
     if (dir === 'frame-src') continue;
@@ -280,7 +280,7 @@ AddType image/webp .webp
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   # Everything the page loads comes from this server; only the booking calendar may be
-  # framed from Calendly. Adding analytics or any other outside script later means adding
+  # framed from HubSpot meetings. Adding analytics or any other outside script later means adding
   # its domain to csp() in tools/build.mjs (and to the checks there).
   Header always set Content-Security-Policy "${cspString(policy)}"
 

@@ -47,7 +47,7 @@ export async function ogImage({ fontDir, brand, tagline, sub, mascot }) {
   const subLines = wrap(body, sub, 30, TEXT_MAX);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
-    <radialGradient id="bg" cx="12%" cy="0%" r="120%"><stop offset="0" stop-color="#f40000"/><stop offset=".45" stop-color="#f40000"/><stop offset=".8" stop-color="#bc0808"/><stop offset="1" stop-color="#800404"/></radialGradient>
+    <radialGradient id="bg" cx="12%" cy="0%" r="120%"><stop offset="0" stop-color="#bc0808"/><stop offset=".55" stop-color="#bc0808"/><stop offset="1" stop-color="#800404"/></radialGradient>
     <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="22" stdDeviation="22" flood-color="#000" flood-opacity=".35"/></filter>
   </defs>
   <rect width="${W}" height="${H}" fill="url(#bg)"/>

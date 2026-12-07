@@ -30,13 +30,11 @@
   }
   /* an outside link: { link: 'login' } -> C.links.login, or its own href */
   function linkUrl(C, item) { return item.link ? C.links[item.link] : item.href; }
-  /* the inline Calendly page, built from links.booking (no Calendly script on our page).
-     embed_type=Inline (+ embed_domain, added by main.js from the page's own host) is what
-     Calendly's own widget sends; without both, Calendly may show its cookie banner anyway. */
+  /* the inline HubSpot meetings page, built from links.booking (no HubSpot script on our
+     page). embed=true is HubSpot's own embed mode: the calendar without the page around it. */
   function bookingEmbedUrl(C) {
     var u = String(C.links.booking || '');
-    return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed_type=Inline&hide_gdpr_banner=1&background_color=ffffff&primary_color=' +
-      String(C.brand.color || '').replace('#', '');
+    return u + (u.indexOf('?') < 0 ? '?' : '&') + 'embed=true';
   }
   /* a rating as people say it: 5 -> "5", 4.8 -> "4.8" */
   function ratingText(r) { return String(Math.round(Number(r) * 10) / 10); }
@@ -71,10 +69,10 @@
         '<a class="brand" href="' + to('hero') + '" aria-label="' + esc(b.name + ' ' + b.suffix) + ', back to top">' +
           '<img src="' + esc(img.small) + '" alt="" width="36" height="36"><span>' + esc(b.name) + ' <b>' + esc(b.suffix) + '</b></span></a>' +
         '<nav class="nav-links" aria-label="Primary">' +
-          C.nav.map(function (n, i) { return '<a href="' + to(n.to) + '" data-scramble' + K('nav.' + i + '.label') + '>' + esc(n.label) + '</a>'; }).join('') + '</nav>' +
+          C.nav.map(function (n, i) { return '<a href="' + to(n.to) + '"' + K('nav.' + i + '.label') + '>' + esc(n.label) + '</a>'; }).join('') + '</nav>' +
         '<div class="nav-actions">' +
           (editable ? '<button class="pill-btn edit-toggle" type="button" aria-pressed="' + editing + '">' + (editing ? 'Stop editing' : 'Edit text') + '</button>' : '') +
-          '<a class="btn btn-red btn-sm" data-mag href="' + esc(linkUrl(C, C.navAction)) + '"><span' + K('navAction.label') + '>' + T('navAction.label') + '</span></a></div>' +
+          '<a class="btn btn-red btn-sm" href="' + esc(linkUrl(C, C.navAction)) + '"><span' + K('navAction.label') + '>' + T('navAction.label') + '</span></a></div>' +
       '</header>';
 
     var h = C.hero, lines = b.tagline;
@@ -145,7 +143,7 @@
             '<div class="chapter-text">' +
               '<span class="node-badge" aria-hidden="true">' + esc(t.number) + '</span>' +
               '<p class="kicker" data-reveal data-scramble' + K(p + 'stage') + '>' + esc(t.stage) + '</p>' +
-              '<h3 id="t-' + esc(t.id) + '" class="chapter-title" data-reveal>' + glitch(t.name, p + 'name', ' data-float') + esc(t.name) + '</span>' +
+              '<h3 id="t-' + esc(t.id) + '" class="chapter-title' + (t.name.length > 24 ? ' is-long' : '') + '" data-reveal>' + glitch(t.name, p + 'name', ' data-float') + esc(t.name) + '</span>' +
                 (t.comingSoon ? ' <span class="badge-soon">Coming soon</span>' : '') + '</h3>' +
               '<p class="chapter-summary" data-reveal' + K(p + 'summary') + '>' + esc(t.summary) + '</p>' +
               '<ul class="points" data-reveal>' + t.points.map(function (pt, j) { return '<li' + K(p + 'points.' + j) + '>' + esc(pt) + '</li>'; }).join('') + '</ul>' +
@@ -157,7 +155,7 @@
         }).join('') +
       '</section>';
 
-    /* ---------- 1:1 Expert Guidance ---------- */
+    /* ---------- 1 to 1 Expert Guidance ---------- */
     var G = C.mentoring, B = G.booking;
     var mentoring =
       '<section id="' + ID.mentoring + '" class="mentoring on-black" aria-labelledby="mentoring-title">' +
@@ -178,20 +176,16 @@
               return '<li class="m-service"><b' + K('mentoring.services.' + i + '.name') + '>' + esc(s.name) + '</b>' +
                 '<span' + K('mentoring.services.' + i + '.text') + '>' + esc(s.text) + '</span></li>';
             }).join('') + '</ul>' +
-            '<p class="m-free"' + K('mentoring.free') + '>' + T('mentoring.free') + '</p>' +
           '</div>' +
           '<div class="book-card" id="book">' +
             '<img class="book-mascot" src="' + esc(img.small) + '" alt="" width="56" height="56" loading="lazy">' +
             '<h3 class="book-title"' + K('mentoring.booking.title') + '>' + T('mentoring.booking.title') + '</h3>' +
             '<p class="book-sub"' + K('mentoring.booking.sub') + '>' + T('mentoring.booking.sub') + '</p>' +
-            // click-to-load: nothing comes from Calendly until this is pressed. Without
+            // click-to-load: nothing comes from HubSpot until this is pressed. Without
             // JavaScript it is a plain link that opens the calendar in a new tab.
             '<div class="book-embed" data-embed="' + esc(bookingEmbedUrl(C)) + '" data-title="' + esc(B.frameTitle) + '" data-loading="' + esc(B.loading) + '">' +
               '<a class="btn btn-red book-load" data-mag href="' + esc(L.booking) + '" target="_blank" rel="noopener"><span' + K('mentoring.booking.load') + '>' + T('mentoring.booking.load') + '</span> <span aria-hidden="true">→</span></a>' +
-              '<p class="book-note"' + K('mentoring.booking.note') + '>' + T('mentoring.booking.note') + '</p>' +
             '</div>' +
-            '<a class="book-fallback" href="' + esc(L.booking) + '" target="_blank" rel="noopener"><span' + K('mentoring.booking.fallback') + '>' + T('mentoring.booking.fallback') + '</span>' +
-              ' <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>' +
           '</div>' +
         '</div>' +
       '</section>';
@@ -205,15 +199,20 @@
         '<span class="sr-only">Rated ' + esc(ratingText(rating)) + ' out of 5</span>' +
         '<span class="rv-score" aria-hidden="true"' + K(path) + '>' + esc(Number(rating).toFixed(1)) + '</span></p>';
     }
+    /* "Kavya Bantupalli" -> "KB": first and last word of the name */
+    function initials(name) {
+      var w = String(name || '').trim().split(/\s+/).filter(Boolean);
+      if (!w.length) return '?';
+      return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+    }
     function reviewCard(r, i) {
       var base = 'reviews.items.' + i + '.';
-      var initial = String(r.name || '?').trim().charAt(0).toUpperCase() || '?';
       return '<figure class="rv">' +
-        stars(r.rating, base + 'rating') +
-        '<blockquote class="rv-q"' + K(base + 'quote') + '>' + esc(r.quote) + '</blockquote>' +
-        '<figcaption class="rv-who"><span class="rv-av" aria-hidden="true">' + esc(initial) + '</span><span>' +
+        '<figcaption class="rv-who"><span class="rv-av" aria-hidden="true">' + esc(initials(r.name)) + '</span><span class="rv-id">' +
           '<span class="rv-name"' + K(base + 'name') + '>' + esc(r.name) + '</span>' +
           '<span class="rv-role"' + K(base + 'role') + '>' + esc(r.role) + '</span></span></figcaption>' +
+        stars(r.rating, base + 'rating') +
+        '<blockquote class="rv-q"' + K(base + 'quote') + '>' + esc(r.quote) + '</blockquote>' +
         (editing ? '<div class="rv-tools"><button type="button" data-act="rv-left" data-i="' + i + '">Move earlier</button>' +
           '<button type="button" data-act="rv-del" data-i="' + i + '">Remove</button></div>' : '') +
       '</figure>';
@@ -250,8 +249,8 @@
         '<img class="cta-mascot" src="' + esc(img.large) + '" alt="" width="128" height="128" loading="lazy">' +
         sectionTitle('cta-title', 'cta.title', 'cta-title') +
         '<p class="cta-sub"' + K('cta.sub') + '>' + T('cta.sub') + '</p>' +
-        '<div class="cta-actions"><a class="btn btn-red" data-mag href="' + esc(linkUrl(C, C.cta.primary)) + '"><span' + K('cta.primary.label') + '>' + T('cta.primary.label') + '</span></a>' +
-          '<a class="btn btn-outline-white" data-mag href="' + esc(linkUrl(C, C.cta.secondary)) + '"><span' + K('cta.secondary.label') + '>' + T('cta.secondary.label') + '</span></a></div>' +
+        '<div class="cta-actions"><a class="btn btn-red" data-mag="soft" href="' + esc(linkUrl(C, C.cta.primary)) + '"><span' + K('cta.primary.label') + '>' + T('cta.primary.label') + '</span></a>' +
+          (C.cta.secondary ? '<a class="btn btn-outline-white" data-mag="soft" href="' + esc(linkUrl(C, C.cta.secondary)) + '"><span' + K('cta.secondary.label') + '>' + T('cta.secondary.label') + '</span></a>' : '') + '</div>' +
       '</div></section>';
 
     var footer =
@@ -259,7 +258,7 @@
         '<div class="foot-brand"><img src="' + esc(img.small) + '" alt="" width="40" height="40" loading="lazy"><div><b>' + esc(b.name) + ' ' + esc(b.suffix) + '</b>' +
           '<span class="hand">' + esc(tagline(C)) + '</span></div></div>' +
         '<nav aria-label="Footer"><ul>' + C.footer.links.map(function (l, i) {
-          return '<li><a href="' + esc(linkUrl(C, l)) + '" data-scramble' + K('footer.links.' + i + '.label') + '>' + esc(l.label) + '</a></li>';
+          return '<li><a href="' + esc(linkUrl(C, l)) + '"' + K('footer.links.' + i + '.label') + '>' + esc(l.label) + '</a></li>';
         }).join('') + '</ul></nav>' +
         // the year is the build's; main.js keeps it current between builds
         '<p class="copy">© <span class="copy-year">' + new Date().getFullYear() + '</span> ' + esc(b.legalName) + '</p>' +
