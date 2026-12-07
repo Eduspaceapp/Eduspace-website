@@ -10,16 +10,18 @@
 //                  - GSAP, Lenis and both fonts served from our own server
 //                  - minified, fingerprinted file names (safe to cache for
 //                    a year; every change gets new names)
-//                  - resized images, favicon, link-preview image
+//                  - resized images, favicon, link-preview image (drawn from
+//                    the tagline by tools/og-image.mjs)
 //                  - robots.txt, sitemap.xml, .htaccess (HTTPS, caching,
 //                    security headers incl. Content-Security-Policy)
 // dist/preview/    eduspace-landing.html: one self-contained file with the
 //                  editor, for the shared Claude preview link. Not for hosting.
 //
-// Settings: site.config.json (siteUrl = the live address, e.g.
-// https://careers.eduspace.app). SITE_URL=... overrides it for one build.
+// Settings: site.config.json (siteUrl = the live address, page title and
+// description). SITE_URL=... overrides siteUrl for one build. Everything
+// else (text, links, tagline, section ids) is in js/content.js.
 // The build stops with a list of problems if the content is not ready for
-// the public (placeholder reviews, broken link targets, missing fields).
+// the public: see checkContent() and checkOutput() below.
 // =====================================================================
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +30,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
 import sharp from 'sharp';
+import { ogImage } from './og-image.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const src = (...a) => path.join(ROOT, ...a);
@@ -70,18 +73,65 @@ for (const f of ['js/content.js', 'js/mockups.js', 'js/shared.js', 'js/render.js
 const W = sandbox.window;
 const C = JSON.parse(JSON.stringify(W.EDUSPACE_CONTENT));
 const M = W.EDUSPACE_MOCKUPS;
+const R = W.EDUSPACE_RENDER;
 const esc = W.EDUSPACE_SHARED.esc;
+const tagline = R.tagline(C);
+const pageTitle = `${config.title}: ${tagline}`;
+const pageDescription = `${tagline}. ${config.description}`;
+
+/* ---------- Content-Security-Policy: one object, the only place a source is allowed ----------
+   Everything comes from this server, except the booking calendar, which may be framed
+   from Calendly (and only after the visitor presses "See available slots"). */
+const FRAME_HOSTS = /^https:\/\/([a-z0-9-]+\.)*calendly\.com$/;
+const csp = (scriptHash) => ({
+  'default-src': ["'self'"],
+  'script-src': ["'self'", `'${scriptHash}'`],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'img-src': ["'self'", 'data:'],
+  'font-src': ["'self'"],
+  'connect-src': ["'self'"],
+  'frame-src': ['https://calendly.com'],
+  'object-src': ["'none'"],
+  'base-uri': ["'self'"],
+  'form-action': ["'self'"],
+  'frame-ancestors': ["'self'"]
+});
+const cspString = (p) => Object.entries(p).map(([k, v]) => `${k} ${v.join(' ')}`).join('; ');
 
 /* ---------- content checks: refuse to build a page that is not ready for the public ---------- */
+const OLD_REVIEWERS = ['Aarav Sharma', 'Priya Nair', 'Rahul Verma', 'Sneha Reddy', 'Karthik Menon', 'Ananya Gupta'];
+const RETIRED_TEXT = ['Education Without Boundaries', 'no boundaries'].concat(OLD_REVIEWERS);
+const PLACEHOLDER = /paste a real|insert verified|student name|reviewer name|course or role|course \/ role|short role|tool name|lorem ipsum/i;
+
 function checkContent() {
   const errors = [];
-  const https = (u) => /^https:\/\/\S+$/.test(String(u || ''));
+  const https = (u) => /^https:\/\/[^\s/]+\.[^\s/]+(\/\S*)?$/.test(String(u || ''));
   const ids = new Set();
-  for (const k of ['getStarted', 'logIn']) if (!https(C.links[k])) errors.push(`links.${k} must be an https:// URL`);
+  // links: the one place every outside address lives
+  for (const k of ['signup', 'login', 'booking', 'mainSite']) {
+    if (!https(C.links[k])) errors.push(`links.${k} must be a full https:// URL (got "${C.links[k] || ''}")`);
+  }
+  if (https(C.links.booking) && new URL(C.links.booking).hostname !== 'calendly.com') {
+    errors.push(`links.booking must be a https://calendly.com/... link (got "${C.links.booking}")`);
+  }
+  const linkRef = (where, item) => {
+    if (item.link && !(item.link in C.links)) errors.push(`${where}: link "${item.link}" is not a key in links`);
+    if (!item.link && !https(item.href)) errors.push(`${where}: needs link: '<key from links>' or an https:// href`);
+  };
+  linkRef('navAction', C.navAction);
+  linkRef('cta.primary', C.cta.primary);
+  linkRef('cta.secondary', C.cta.secondary);
+  C.footer.links.forEach((l, i) => linkRef(`footer.links[${i}] (${l.label})`, l));
+  // tagline: three hero rows, shared by the title, link previews and the footer
+  if (!Array.isArray(C.brand.tagline) || !C.brand.tagline.length || C.brand.tagline.some((l) => !String(l).trim())) {
+    errors.push('brand.tagline must be a list of hero lines, none empty');
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(C.brand.color || '')) errors.push('brand.color must be a hex colour like #f40000');
   C.tools.forEach((t, i) => {
     const at = `tools[${i}] (${t.short || t.id})`;
     for (const f of ['id', 'number', 'short', 'stage', 'name', 'summary']) if (!t[f]) errors.push(`${at}: "${f}" is empty`);
-    if (ids.has(t.id)) errors.push(`${at}: id "${t.id}" is used twice`);
+    if (!/^[a-z0-9-]+$/.test(t.id || '')) errors.push(`${at}: id "${t.id}" may only use a-z, 0-9 and -`);
+    if (ids.has(t.id) || Object.values(C.sections).includes(t.id)) errors.push(`${at}: id "${t.id}" is used twice`);
     ids.add(t.id);
     if (!Array.isArray(t.points) || !t.points.length) errors.push(`${at}: needs at least one point`);
     if (t.comingSoon && t.cta) errors.push(`${at}: a "Coming soon" tool has no button, so set cta: null`);
@@ -89,25 +139,71 @@ function checkContent() {
     if (t.cta && t.href && !https(t.href)) errors.push(`${at}: href must be an https:// URL`);
     if (!M[t.id]) warnings.push(`${at}: no mockup in js/mockups.js, so its panel is empty`);
   });
-  C.footer.links.forEach((l, i) => { if (!https(l.href)) errors.push(`footer.links[${i}] (${l.label}): href must be an https:// URL`); });
+  // in-page targets are keys, never raw #ids
+  const known = new Set(Object.keys(C.sections).concat(C.tools.map((t) => t.id)));
+  const target = (where, key) => { if (!known.has(key)) errors.push(`${where} points to "${key}", which is not a key in sections or a tool id`); };
+  C.nav.forEach((n) => target(`nav "${n.label}"`, n.to));
+  target('hero.primary', C.hero.primary.to);
+  target('hero.secondary', C.hero.secondary.to);
+  // reviews: { name, role, rating 1-5, quote }; visa wins: { source, quote }
   const items = (C.reviews && C.reviews.items) || [];
-  const sections = new Set(['top', 'tools', 'how', 'cta', 'manifesto'].concat(items.length ? ['reviews'] : []));
-  C.nav.forEach((n) => {
-    const m = /^#(.+)$/.exec(n.href);
-    if (m && !sections.has(m[1])) errors.push(`nav "${n.label}" points to #${m[1]}, which is not on the page${m[1] === 'reviews' ? ' (there are no reviews)' : ''}`);
-  });
-  const placeholder = /paste a real|insert verified|student name|course or role|course \/ role/i;
+  if (!items.length && C.nav.some((n) => n.to === 'reviews')) errors.push('nav has a Reviews link, but there are no reviews (the section is hidden)');
+  const textField = (where, f, v) => {
+    if (typeof v !== 'string' || !v.trim()) errors.push(`${where}: "${f}" is empty`);
+    else if (PLACEHOLDER.test(v)) errors.push(`${where}: "${f}" is still placeholder text ("${v}")`);
+  };
   items.forEach((r, i) => {
-    for (const f of ['quote', 'name', 'role', 'tool']) {
-      if (!r[f]) errors.push(`reviews.items[${i}]: "${f}" is empty`);
-      else if (placeholder.test(r[f])) errors.push(`reviews.items[${i}]: "${f}" is still placeholder text ("${r[f]}")`);
-    }
+    const at = `reviews.items[${i}]${r.name ? ` (${r.name})` : ''}`;
+    for (const f of ['name', 'role', 'quote']) textField(at, f, r[f]);
+    if (typeof r.rating !== 'number' || !(r.rating >= 1 && r.rating <= 5)) errors.push(`${at}: "rating" must be a number from 1 to 5 (got ${JSON.stringify(r.rating)})`);
+    const extra = Object.keys(r).filter((k) => !['name', 'role', 'rating', 'quote'].includes(k));
+    if (extra.length) errors.push(`${at}: unknown field(s) ${extra.join(', ')}; a review is { name, role, rating, quote }`);
   });
+  ((C.reviews.wins && C.reviews.wins.items) || []).forEach((w, i) => {
+    for (const f of ['source', 'quote']) textField(`reviews.wins.items[${i}]`, f, w[f]);
+  });
+  // retired copy must not come back through the content either
+  const all = JSON.stringify(C);
+  for (const s of RETIRED_TEXT) if (all.toLowerCase().includes(s.toLowerCase())) errors.push(`"${s}" is retired and must not appear in the content`);
   if (errors.length) {
     throw new Error('The content is not ready for the live site. Fix these in js/content.js:\n  - ' + errors.join('\n  - '));
   }
 }
 checkContent();
+
+/* ---------- output checks: run on the finished files, after they are written ---------- */
+function checkOutput(policy) {
+  const errors = [];
+  // 1. every in-page link has a target, in the live page and in the editor's page
+  const anchorErrors = (name, html) => {
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    for (const [, id] of html.matchAll(/href="#([^"]*)"/g)) {
+      if (!id || !ids.has(id)) errors.push(`${name}: href="#${id}" has no element with id="${id}"`);
+    }
+  };
+  const live = fs.readFileSync(path.join(SITE, 'index.html'), 'utf8');
+  anchorErrors('dist/site/index.html', live);
+  anchorErrors('preview (edit mode)', R.page(C, M, { editable: true, editing: true }));
+  // 2. retired text (old tagline, old reviewers) is nowhere in what we ship
+  const shipped = list(SITE).filter(([f]) => /\.(html|js|css|txt|xml|htaccess)$/.test(f) || f === '.htaccess')
+    .map(([f]) => [`dist/site/${f}`, fs.readFileSync(path.join(SITE, f), 'utf8')])
+    .concat([['dist/preview/eduspace-landing.html', fs.readFileSync(path.join(PREVIEW, 'eduspace-landing.html'), 'utf8')]]);
+  for (const [name, text] of shipped) {
+    for (const s of RETIRED_TEXT) if (text.toLowerCase().includes(s.toLowerCase())) errors.push(`${name} contains retired text "${s}"`);
+  }
+  // 3. the CSP frames nothing but Calendly, and nothing else is loosened
+  const frames = policy['frame-src'] || [];
+  if (!frames.length || frames.some((s) => !FRAME_HOSTS.test(s))) errors.push(`CSP frame-src may only list https://calendly.com hosts (got "${frames.join(' ')}")`);
+  const allowed = { 'script-src': /^'self'$|^'sha256-[A-Za-z0-9+/=]+'$/, 'style-src': /^'self'$|^'unsafe-inline'$/, 'img-src': /^'self'$|^data:$/, 'object-src': /^'none'$/ };
+  for (const [dir, sources] of Object.entries(policy)) {
+    if (dir === 'frame-src') continue;
+    const ok = allowed[dir] || /^'self'$/;
+    for (const s of sources) if (!ok.test(s)) errors.push(`CSP ${dir} allows "${s}": only this server is allowed outside frame-src`);
+  }
+  const ht = fs.readFileSync(path.join(SITE, '.htaccess'), 'utf8');
+  if (!ht.includes(`Content-Security-Policy "${cspString(policy)}"`)) errors.push('.htaccess does not carry the checked Content-Security-Policy');
+  if (errors.length) throw new Error('The built site failed its checks:\n  - ' + errors.join('\n  - '));
+}
 
 /* ---------- clean ---------- */
 fs.rmSync(DIST, { recursive: true, force: true });
@@ -143,7 +239,8 @@ async function images() {
     large: emit('assets/mascot-256.webp', await webp(256)),   // final call to action (128px)
     favicon: emit('assets/favicon-32.png', await png(32)),
     appleIcon: emit('assets/apple-touch-icon.png', await png(180)),
-    og: emit('assets/og-image.jpg', await sharp(fs.readFileSync(src('assets/og-image.png'))).jpeg({ quality: 86, mozjpeg: true }).toBuffer()),
+    og: emit('assets/og-image.jpg', await ogImage({ fontDir: src('node_modules/@fontsource'), brand: C.brand.name + ' ' + C.brand.suffix,
+      tagline, sub: C.hero.sub, mascot })),
     previewIcon: 'data:image/png;base64,' + (await png(32)).toString('base64'),
     previewMascot: 'data:image/webp;base64,' + (await webp(256)).toString('base64')
   };
@@ -162,7 +259,7 @@ function assertInlineSafe(name, code) {
   if (/<\/script|<!--/i.test(code)) throw new Error(name + ' contains "</script" or "<!--" and cannot be inlined');
 }
 
-const HTACCESS = (cspScriptHash) => `# Generated by tools/build.mjs. Do not edit on the server: change the build and re-upload.
+const HTACCESS = (policy) => `# Generated by tools/build.mjs. Do not edit on the server: change the build and re-upload.
 Options -Indexes
 AddDefaultCharset utf-8
 AddType font/woff2 .woff2
@@ -182,9 +279,10 @@ AddType image/webp .webp
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
-  # Everything the page loads comes from this server. Adding analytics or any other
-  # outside script later means adding its domain here (in tools/build.mjs).
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' '${cspScriptHash}'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  # Everything the page loads comes from this server; only the booking calendar may be
+  # framed from Calendly. Adding analytics or any other outside script later means adding
+  # its domain to csp() in tools/build.mjs (and to the checks there).
+  Header always set Content-Security-Policy "${cspString(policy)}"
 
   # Fingerprinted files (name.<hash>.ext) never change: browsers may keep them for a year
   <FilesMatch "\\.[0-9a-f]{10}\\.(css|js|woff2|webp|png|jpg)$">
@@ -216,20 +314,22 @@ const abs = (rel) => siteUrl + '/' + rel;
 const head = [
   '<meta charset="utf-8">',
   '<meta name="viewport" content="width=device-width, initial-scale=1">',
-  `<title>${esc(config.title)}</title>`,
-  `<meta name="description" content="${esc(config.description)}">`,
+  `<title>${esc(pageTitle)}</title>`,
+  `<meta name="description" content="${esc(pageDescription)}">`,
   siteUrl && `<link rel="canonical" href="${esc(siteUrl + '/')}">`,
   '<meta property="og:type" content="website">',
   `<meta property="og:site_name" content="${esc(config.title)}">`,
-  `<meta property="og:title" content="${esc(config.title)}">`,
-  `<meta property="og:description" content="${esc(config.description)}">`,
+  `<meta property="og:title" content="${esc(pageTitle)}">`,
+  `<meta property="og:description" content="${esc(pageDescription)}">`,
   siteUrl && `<meta property="og:url" content="${esc(siteUrl + '/')}">`,
   siteUrl && `<meta property="og:image" content="${esc(abs(img.og))}">`,
   siteUrl && '<meta property="og:image:width" content="1200">',
   siteUrl && '<meta property="og:image:height" content="630">',
-  siteUrl && `<meta property="og:image:alt" content="${esc(config.ogImageAlt)}">`,
+  siteUrl && `<meta property="og:image:alt" content="${esc(pageTitle)}">`,
   `<meta name="twitter:card" content="${siteUrl ? 'summary_large_image' : 'summary'}">`,
-  `<meta name="theme-color" content="${esc(config.themeColor)}">`,
+  `<meta name="twitter:title" content="${esc(pageTitle)}">`,
+  `<meta name="twitter:description" content="${esc(pageDescription)}">`,
+  `<meta name="theme-color" content="${esc(C.brand.color)}">`,
   `<link rel="icon" type="image/png" sizes="32x32" href="${img.favicon}">`,
   `<link rel="apple-touch-icon" href="${img.appleIcon}">`,
   ...font.preload.map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`),
@@ -239,7 +339,7 @@ const head = [
   `<script defer src="${appFile}"></script>`
 ].filter(Boolean).join('\n');
 
-const body = W.EDUSPACE_RENDER.page(C, M, { images: { small: img.small, large: img.large } });
+const body = R.page(C, M, { images: { small: img.small, large: img.large } });
 write(path.join(SITE, 'index.html'), `<!DOCTYPE html>\n<html lang="en">\n<head>\n${head}\n</head>\n<body>\n<div id="app">${body}</div>\n</body>\n</html>\n`);
 
 write(path.join(SITE, 'robots.txt'), 'User-agent: *\nAllow: /\n' + (siteUrl ? `\nSitemap: ${siteUrl}/sitemap.xml\n` : ''));
@@ -247,8 +347,8 @@ if (siteUrl) {
   write(path.join(SITE, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     `  <url><loc>${esc(siteUrl + '/')}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>\n</urlset>\n`);
 }
-const introHash = "sha256-" + createHash('sha256').update(intro).digest('base64');
-write(path.join(SITE, '.htaccess'), HTACCESS(introHash));
+const policy = csp('sha256-' + createHash('sha256').update(intro).digest('base64'));
+write(path.join(SITE, '.htaccess'), HTACCESS(policy));
 
 /* ---------- preview: dist/preview/eduspace-landing.html (editor included, everything inline) ---------- */
 const previewContent = JSON.parse(JSON.stringify(C));
@@ -264,9 +364,9 @@ const cdn = ['gsap@3.13.0/dist/gsap.min.js', 'gsap@3.13.0/dist/ScrollTrigger.min
 const previewHead = [
   '<meta charset="utf-8">',
   '<meta name="viewport" content="width=device-width, initial-scale=1">',
-  `<title>${esc(config.title)} (preview)</title>`,
+  `<title>${esc(pageTitle)} (preview)</title>`,
   '<meta name="robots" content="noindex">',
-  `<meta name="theme-color" content="${esc(config.themeColor)}">`,
+  `<meta name="theme-color" content="${esc(C.brand.color)}">`,
   `<link rel="icon" href="${img.previewIcon}">`,
   '<link rel="preconnect" href="https://fonts.googleapis.com">',
   '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
@@ -277,6 +377,8 @@ const previewHead = [
 const json = JSON.stringify(previewContent).replace(/</g, '\\u003c');
 write(path.join(PREVIEW, 'eduspace-landing.html'), `<!DOCTYPE html>\n<html lang="en">\n<head>\n${previewHead}\n</head>\n<body>\n<div id="app"></div>\n` +
   `<script id="eduspace-content" type="application/json">${json}</script>\n${inline.join('\n')}\n${cdn.join('\n')}\n<script id="s-main">${mainCode}</script>\n</body>\n</html>\n`);
+
+checkOutput(policy);
 
 /* ---------- report ---------- */
 function list(dir, base = dir) {

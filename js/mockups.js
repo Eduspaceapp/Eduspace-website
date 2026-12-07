@@ -50,7 +50,7 @@
     },
 
     /* 02 — messy resume straightens, gaps found vs the job, a line is rewritten, downloads */
-    resume: {
+    'resume-builder': {
       html:
         '<div class="mk mk-resume">' + TAG +
           '<div class="mk-split mk-split-wide">' +
@@ -82,7 +82,7 @@
     },
 
     /* 03 — scan line, score gauge, category bars, a suggestion */
-    ats: {
+    'ats-checker': {
       html:
         '<div class="mk mk-ats">' + TAG +
           '<div class="mk-split mk-split-ats">' +
@@ -112,7 +112,7 @@
     },
 
     /* 04 — inputs drop into a letter that writes itself */
-    cover: {
+    'cover-letter': {
       html:
         '<div class="mk mk-cover">' + TAG +
           '<div class="inputs"><span><small>To</small>Ms. Rao, Hiring Manager</span><span><small>Role</small>Product Analyst</span><span><small>Company</small>Northwind</span></div>' +
@@ -136,7 +136,7 @@
     },
 
     /* 05 — subject types, tone switches and the opening line rewrites, send */
-    email: {
+    'cold-email': {
       html:
         '<div class="mk mk-email">' + TAG +
           '<div class="em-row"><span class="lbl">To</span>Priya Menon, Hiring Lead at Acme</div>' +
@@ -168,7 +168,7 @@
     },
 
     /* 06 — three decks fan out, the 30/60 plan draws itself */
-    deck: {
+    presentations: {
       html:
         '<div class="mk mk-deck">' + TAG +
           '<div class="fan">' +
@@ -192,7 +192,7 @@
     },
 
     /* 07 — a week of posts fills in, each approved (coming soon) */
-    linkedin: {
+    'linkedin-auto-post': {
       html:
         '<div class="mk mk-li">' + TAG +
           '<div class="li-head"><b>Your week on LinkedIn</b><span class="soon">Coming soon</span></div>' +
@@ -213,7 +213,7 @@
     },
 
     /* 08 — a portfolio page builds itself: header, then project cards (coming soon) */
-    portfolio: {
+    'portfolio-builder': {
       html:
         '<div class="mk mk-pf">' + TAG +
           '<div class="li-head"><b>Your portfolio</b><span class="soon">Coming soon</span></div>' +
@@ -239,7 +239,7 @@
     },
 
     /* 09 — profile strength fills up, each section gets a verdict (coming soon) */
-    audit: {
+    'linkedin-audit': {
       html:
         '<div class="mk mk-audit">' + TAG +
           '<div class="li-head"><b>LinkedIn profile audit</b><span class="soon">Coming soon</span></div>' +
@@ -263,7 +263,7 @@
     },
 
     /* 10 — matching jobs line up and get applied to one by one (coming soon) */
-    autoapply: {
+    'auto-apply': {
       html:
         '<div class="mk mk-apply">' + TAG +
           '<div class="li-head"><b>Your applications</b><span class="soon">Coming soon</span></div>' +

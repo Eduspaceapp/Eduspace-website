@@ -62,9 +62,10 @@
 
   /* ---------- edit bar ---------- */
   function linkFields() {
-    var f = [['links.getStarted', 'Get started / Sign up buttons'], ['links.logIn', 'Log in button']];
+    var f = [['links.signup', 'Sign up (Get started buttons)'], ['links.login', 'Log in (nav, final section, footer)'],
+      ['links.booking', 'Booking calendar (Calendly)'], ['links.mainSite', 'Eduspace main site']];
     C.tools.forEach(function (t, i) { if (t.cta) f.push(['tools.' + i + '.href', 'Tool button: ' + t.short]); });
-    C.footer.links.forEach(function (l, i) { f.push(['footer.links.' + i + '.href', 'Footer link: ' + l.label]); });
+    C.footer.links.forEach(function (l, i) { if (l.href) f.push(['footer.links.' + i + '.href', 'Footer link: ' + l.label]); });
     return f;
   }
   function renderEditBar() {
@@ -159,7 +160,11 @@
     var t = e.target;
     if (!editing || !t || !t.closest) return;
     var ed = t.closest('[data-k]');
-    if (ed) { setP(C, ed.getAttribute('data-k'), ed.textContent.replace(/\s*\n\s*/g, ' ')); return; }
+    if (ed) {
+      var key = ed.getAttribute('data-k'), val = ed.textContent.replace(/\s*\n\s*/g, ' ');
+      setP(C, key, /\.rating$/.test(key) ? parseFloat(val) : val);   // ratings stay numbers (the build checks 1 to 5)
+      return;
+    }
     if (t.hasAttribute && t.hasAttribute('data-link')) setP(C, t.getAttribute('data-link'), t.value.trim());
   });
   document.addEventListener('keydown', function (e) {
@@ -187,7 +192,7 @@
       var panel = $('.links-panel'); panel.hidden = !panel.hidden;
       btn.setAttribute('aria-expanded', String(!panel.hidden));
     } else if (act === 'rv-add') {
-      items.push({ quote: 'Paste a real review here.', name: 'Student name', role: 'Course or role, city', tool: 'Tool name' });
+      items.push({ name: 'Reviewer name', role: 'Short role', rating: 5, quote: 'Paste a real review here.' });
       rerender(true); var last = $$('#reviews .rv-q'); if (last.length) last[last.length - 1].focus();
     } else if (act === 'rv-del') {
       items.splice(i, 1); rerender(true);

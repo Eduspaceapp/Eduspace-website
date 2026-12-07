@@ -1,47 +1,68 @@
 /* =====================================================================
-   Eduspace AI landing page — ALL PAGE TEXT AND LINKS LIVE HERE.
-   Edit this file to change copy; you never need to touch the animation code.
-   (Or open the page, press "Edit text", change anything in place and press
-   "Copy content.js" to get this file back with your changes.)
+   Eduspace AI landing page — ALL PAGE TEXT, LINKS AND SECTION IDS LIVE HERE.
+   Edit this file to change copy; you never need to touch the templates or
+   the animation code. (Or open the preview with ?edit, press "Edit text",
+   change anything in place and press "Copy content.js" to get this file
+   back with your changes.)
 
    Rules for editors:
-   - Only describe what the tools really do (see the repo's module docs).
+   - Only describe what the tools and services really do.
    - Mockup examples use made-up people and companies and are labelled "Example".
-   - A tool's button goes to its  href  (or to links.getStarted if it has none).
+   - Every outside link is in  links  (or a tool's own  href). Buttons and the
+     footer point at a link by its key, e.g.  link: 'login'.
+   - Every in-page link points at a section key from  sections  or at a tool's
+     id, e.g.  to: 'assessment'. The build stops if a target does not exist.
    - A tool with  comingSoon: true  shows a "Coming soon" badge and no link.
-   - Reviews must be real quotes from real users, used with their permission.
-     The cards below are placeholders until you have them.
+   - Reviews are real quotes from real people, used with their permission.
+     Each review is { name, role, rating (1 to 5), quote }.
    ===================================================================== */
 window.EDUSPACE_CONTENT = {
   brand: {
     name: 'Eduspace',
     suffix: 'AI',
     mascot: 'assets/eduspace-mascot.png',
-    legalName: 'Eduspace Education Ltd'
+    legalName: 'Eduspace Education Ltd',
+    // The tagline, one line per row of the hero headline (the last row is red).
+    // Joined with spaces it is used for the page title, link previews,
+    // the og-image and the footer.
+    tagline: ['Your', 'One-Stop', 'Career Shop'],
+    color: '#f40000'   // the wing red: browser theme colour and the booking calendar's accent
   },
 
   links: {
-    getStarted: 'https://ai.eduspace.app/signup',
-    logIn: 'https://ai.eduspace.app/',
+    signup: 'https://ai.eduspace.app/signup',
+    login: 'https://ai.eduspace.app/login',
+    booking: 'https://calendly.com/jabez-eduspace/quick-chat',   // must be a calendly.com link
     mainSite: 'https://eduspace.app/'
-    // Privacy, terms and cookies links are in the footer below.
     // Each tool's own button link is its  href  in the tools list below.
   },
 
+  // Section ids, defined once. Nav items and buttons point at these keys.
+  // Tools are reached by their own  id  (below).
+  sections: {
+    hero: 'hero',
+    tools: 'tools',
+    mentoring: 'mentoring',
+    reviews: 'reviews',
+    how: 'how-it-works',
+    cta: 'get-started'
+  },
+
   nav: [
-    { label: 'Tools', href: '#tools' },
-    { label: 'Reviews', href: '#reviews' },
-    { label: 'How it works', href: '#how' }
+    { label: 'Tools', to: 'tools' },
+    { label: '1:1 Guidance', to: 'mentoring' },
+    { label: 'Reviews', to: 'reviews' },
+    { label: 'How it works', to: 'how' }
   ],
+  navAction: { label: 'Log in', link: 'login' },
 
   hero: {
     hello: 'Hi, future you!',
-    titleLines: ['Education', 'Without', 'Boundaries'],   // the last line is shown in red
     sub: 'Every career tool you need to go from a blank page to your first interview, all in one place.',
-    primaryCta: 'Get started',
-    secondaryCta: 'Explore the tools',
+    primary: { label: 'Find my starting point', to: 'assessment' },
+    secondary: { label: 'See the tools', to: 'resume-builder' },
     sheetNote: 'your resume',
-    gapNote: 'no boundaries!',
+    gapNote: 'all in one place!',
     scrollNote: 'scroll to fly'
   },
 
@@ -70,7 +91,7 @@ window.EDUSPACE_CONTENT = {
       href: 'https://eduspace.app/career-assessment/'
     },
     {
-      id: 'resume',
+      id: 'resume-builder',
       number: '02',
       short: 'Resume Builder',
       stage: 'Build a resume that gets read',
@@ -85,7 +106,7 @@ window.EDUSPACE_CONTENT = {
       href: 'https://ai.eduspace.app/resumeai-list'
     },
     {
-      id: 'ats',
+      id: 'ats-checker',
       number: '03',
       short: 'ATS Checker',
       stage: 'Get past the filter',
@@ -100,7 +121,7 @@ window.EDUSPACE_CONTENT = {
       href: 'https://ai.eduspace.app/ats-list'
     },
     {
-      id: 'cover',
+      id: 'cover-letter',
       number: '04',
       short: 'Cover Letter',
       stage: 'Apply with a personal touch',
@@ -115,7 +136,7 @@ window.EDUSPACE_CONTENT = {
       href: 'https://ai.eduspace.app/cover-letter-list'
     },
     {
-      id: 'email',
+      id: 'cold-email',
       number: '05',
       short: 'Cold Email',
       stage: 'Reach the right people',
@@ -130,7 +151,7 @@ window.EDUSPACE_CONTENT = {
       href: 'https://ai.eduspace.app/cold-email-list'
     },
     {
-      id: 'deck',
+      id: 'presentations',
       number: '06',
       short: 'Presentations',
       stage: 'Stand out in the interview',
@@ -145,7 +166,7 @@ window.EDUSPACE_CONTENT = {
       href: 'https://ai.eduspace.app/presentation-list'
     },
     {
-      id: 'linkedin',
+      id: 'linkedin-auto-post',
       number: '07',
       short: 'LinkedIn Auto-Post',
       stage: 'Stay visible',
@@ -160,7 +181,7 @@ window.EDUSPACE_CONTENT = {
       cta: null
     },
     {
-      id: 'portfolio',
+      id: 'portfolio-builder',
       number: '08',
       short: 'Portfolio Builder',
       stage: 'Show your work',
@@ -175,7 +196,7 @@ window.EDUSPACE_CONTENT = {
       cta: null
     },
     {
-      id: 'audit',
+      id: 'linkedin-audit',
       number: '09',
       short: 'LinkedIn Audit',
       stage: 'Polish your profile',
@@ -190,7 +211,7 @@ window.EDUSPACE_CONTENT = {
       cta: null
     },
     {
-      id: 'autoapply',
+      id: 'auto-apply',
       number: '10',
       short: 'AI Job Auto-Apply',
       stage: 'Apply faster',
@@ -206,49 +227,122 @@ window.EDUSPACE_CONTENT = {
     }
   ],
 
+  // 1:1 Expert Guidance. Never name an individual expert here.
+  mentoring: {
+    kicker: 'Humans need humans',
+    title: 'Stuck? Talk to a [[real expert.]]',   // words inside [[ ]] are shown in red
+    intro: 'The tools give you a strong start. When you want expert eyes on your career, book a free 1:1 call. Tell us where you’re stuck and leave with a plan made for you.',
+    steps: [
+      { title: 'Book a free call', text: 'Pick any open slot that suits you.' },
+      { title: 'Talk 1:1 with an expert', text: 'Your resume, your target roles, where you’re stuck.' },
+      { title: 'Get your plan', text: 'Personal suggestions, and the right service or tool for you.' }
+    ],
+    helpTitle: 'How we can help',
+    // One line each. State nothing beyond what the service is: no numbers, guarantees or success rates.
+    services: [
+      { name: 'Resume review', text: 'An expert reads your resume and tells you what to fix first.' },
+      { name: 'CV, cover letter and LinkedIn', text: 'All three rebuilt with you, telling one story.' },
+      { name: 'Guided job search', text: 'Regular 1:1 support while you apply.' },
+      { name: 'Interview prep', text: 'Mock interviews and feedback for the role you’re going for.' },
+      { name: 'Visa sponsorship support', text: 'Guidance for jobseekers who need a sponsor.' }
+    ],
+    free: 'Every call is free.',
+    booking: {
+      title: 'Book your free call',
+      sub: 'Choose a time that works for you. It takes about a minute.',
+      load: 'See available slots',
+      note: 'Opens our booking calendar, powered by Calendly.',
+      loading: 'Loading the calendar…',
+      fallback: 'Open the calendar in a new tab',
+      frameTitle: 'Book a free 1:1 call with an Eduspace career expert (Calendly)'
+    }
+  },
+
   reviews: {
-    title: 'In their [[words.]]',          // words inside [[ ]] are shown in red
-    sub: 'Real experiences. Real career journeys.',
-    note: '',
+    title: 'Real people. [[Real career moves.]]',   // words inside [[ ]] are shown in red
+    sub: 'What people say after working 1:1 with our career experts.',
+    more: 'Show more reviews',   // phones show the first 4, then this button
     // Real reviews only, used with the person's permission. Empty the list to hide the section.
     items: [
       {
-        quote: 'I always found it difficult to create a resume that properly highlighted my skills and projects. Eduspace AI helped me organise everything and create a much more professional resume. The suggestions were clear and genuinely useful.',
-        name: 'Aarav Sharma',
-        role: 'Final Year Engineering Student, Bengaluru',
-        tool: 'Resume Builder'
+        name: 'Vakhaivayavan M',
+        role: 'Business Development Manager',
+        rating: 5,
+        quote: 'Was great and timely. I went with something simple, got an ATS-verified CV and got 100% in the ATS verification. Didn\'t know that was possible till now! Would highly recommend.'
       },
       {
-        quote: 'I had no idea whether my resume was actually ATS-friendly. The checker gave me a much clearer understanding of what was missing and which sections needed improvement. I especially liked the detailed feedback.',
-        name: 'Priya Nair',
-        role: 'MBA Graduate, Kochi',
-        tool: 'ATS Checker'
+        name: 'Sanket Surati',
+        role: 'Retail Operations & Training Leader',
+        rating: 5,
+        quote: 'Absolutely easy and understood the task. The best part is he holds onto you to ensure you succeed in your goals. And the support after plays a major part in making a difference.'
       },
       {
-        quote: 'The career readiness assessment made me think about areas I had completely overlooked during my job preparation. It helped me understand where I stood and what I needed to work on before applying.',
-        name: 'Rahul Verma',
-        role: 'Computer Science Student, Hyderabad',
-        tool: 'Career Readiness Assessment'
+        name: 'CA Kishan Tulsyan',
+        role: 'Chartered Accountant, GST Advisory',
+        rating: 5,
+        quote: 'Jabez\'s keen eye for detail, thorough understanding of the current job market, and tailored approach made a significant difference in refining my resume. Jabez offered invaluable advice on LinkedIn optimization and overall personal branding.'
       },
       {
-        quote: 'I used to spend a lot of time trying to write a different cover letter for every application. This tool made the process much easier by helping me create a relevant first draft based on the job description.',
-        name: 'Sneha Reddy',
-        role: 'Recent Graduate, Chennai',
-        tool: 'Cover Letter Generator'
+        name: 'Mark Tarun Christian',
+        role: 'Supply Chain & P2P Specialist, UK',
+        rating: 5,
+        quote: 'Great to work with and also understands the needs. Is able to deliver the requirement in a matter of 2 days, unlike other services which take so many days. Clear and transparent as well.'
       },
       {
-        quote: 'Reaching out to recruiters always felt awkward because I never knew how to start the conversation. The cold email generator helped me put my thoughts into professional and natural-sounding messages.',
-        name: 'Karthik Menon',
-        role: 'Job Seeker, Bengaluru',
-        tool: 'Cold Email Generator'
+        name: 'Kavya Bantupalli',
+        role: 'MSc Project Management, MBA',
+        rating: 5,
+        quote: 'Great CV, and helped extensively in not only building the CV and cover letter but also provided support and enhancements to my LinkedIn profile. He has been helpful in supporting and developing my career prospects.'
       },
       {
-        quote: 'The presentation generator gave me a convenient way to organise my experience, skills and career goals. Having everything structured into a presentation made interview preparation feel much more manageable.',
-        name: 'Ananya Gupta',
-        role: 'Early Career Professional, Mumbai',
-        tool: 'Candidate Presentation Generator'
+        name: 'Allen Mathews',
+        role: 'Cryogenics Project Engineer',
+        rating: 4.8,
+        quote: 'Jabez is great to work with. I had help from his team to redo the resume and cover letter. Jabez gives ongoing support for the services. Highly recommend him.'
+      },
+      {
+        name: 'Krutika Patel',
+        role: 'Biomedical Science Student',
+        rating: 5,
+        quote: 'I greatly appreciate the assistance provided with my CV and cover letter. The guidance has been incredibly valuable in helping me highlight my strengths and present my experiences more effectively. The advice on my job opportunities was insightful and I feel much more confident in my applications.'
+      },
+      {
+        name: 'Navnit Singh',
+        role: 'Education Consultant, UK',
+        rating: 4.8,
+        quote: 'I highly recommend Jabez for his career guidance and support. He helped me identify and apply my transferable skills to explore opportunities beyond my domain, providing invaluable insights. Jabez also assisted me in creating a professional CV and optimizing my LinkedIn profile.'
+      },
+      {
+        name: 'Rajaa Robberts',
+        role: 'Customer Service Assistant',
+        rating: 4.8,
+        quote: 'Great communication and advice. All done fairly quick.'
+      },
+      {
+        name: 'Jake Nurse',
+        role: 'Logistics & Operations Leader',
+        rating: 5,
+        quote: 'Fast and efficient service 👌'
       }
-    ]
+    ],
+    // Anonymous: no names, salaries or offer letters. Each is { source, quote }.
+    wins: {
+      title: 'Visa sponsorship [[wins]]',
+      items: [
+        {
+          source: 'Shared on WhatsApp',
+          quote: 'Thank you so much for helping out. I\'ve landed a visa-sponsored job in one week of your services, after searching for jobs for the past 1.5 years. I\'m joining the team in London next week.'
+        },
+        {
+          source: 'Shared on WhatsApp',
+          quote: 'I got the job that is going to sponsor me. They approached me from my LinkedIn profile, and I got the result today. All thanks to you.'
+        },
+        {
+          source: 'Shared by email',
+          quote: 'Thank you so much for helping me out with my CV, cover letter and LinkedIn. It has just been 2 weeks since we finished working and I\'ve landed a job, with visa sponsorship. Your personal support and attention to detail mean a lot.'
+        }
+      ]
+    }
   },
 
   how: {
@@ -263,21 +357,21 @@ window.EDUSPACE_CONTENT = {
   cta: {
     title: 'Your journey starts here.',
     sub: 'Create your Eduspace AI account and start with the tool you need today.',
-    primary: 'Get started',
-    secondary: 'Log in'
+    primary: { label: 'Get started', link: 'signup' },
+    secondary: { label: 'Log in', link: 'login' }
   },
 
   footer: {
-    note: 'Education Without Boundaries.',
+    // the footer's note is the tagline (brand.tagline)
     links: [
-      { label: 'Eduspace', href: 'https://eduspace.app/' },
+      { label: 'Eduspace', link: 'mainSite' },
       { label: 'About Us', href: 'https://eduspace.app/about-us/' },
       { label: 'Contact Us', href: 'https://eduspace.app/contact-us/' },
       { label: 'Privacy Policy', href: 'https://eduspace.app/privacy-policy/' },
       { label: 'Terms & Conditions', href: 'https://eduspace.app/terms-conditions/' },
       { label: 'Cookies Policy', href: 'https://eduspace.app/cookies-policy/' },
-      { label: 'Log in', href: 'https://ai.eduspace.app/' },
-      { label: 'Sign up', href: 'https://ai.eduspace.app/signup' }
+      { label: 'Log in', link: 'login' },
+      { label: 'Sign up', link: 'signup' }
     ]
   }
 };

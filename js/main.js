@@ -4,14 +4,17 @@
    (production) or rendered by editor.js (preview). This file only adds
    motion on top of it, and removes it again:
 
-   - enhance   letters, words and marquees are split/duplicated for motion.
+   - enhance   letters and words are split for motion.
                Every split keeps a plain-text copy for screen readers.
    - hero      the resume sheet folds into a paper plane, breaks through the
                notebook's red margin line and flies off the page (pinned)
    - journey   the plane follows a dotted red trail through every tool
    - mockups   each tool mockup plays its own workflow, scrubbed by scroll
+   - guidance  the 1:1 steps' red line draws in with scroll
    - hover     letters/words float, headlines glitch, links scramble,
                buttons are magnetic, mockups tilt, a red cursor ring follows
+   Always on (with or without motion): the one in-page scroll helper, the
+   click-to-load booking calendar and "Show more reviews" on phones.
 
    Motion always plays. Static page (no motion) only while the editor holds
    it (EDUSPACE_APP.refresh({ hold: true })) or if GSAP is missing.
@@ -96,28 +99,6 @@
     el.replaceChildren(sr, vis);
     return { words: list, undo: function () { el.innerHTML = before; } };
   }
-  /* reviews: the grid stays for screen readers; two looping rows are drawn for the eye */
-  function marquee(section) {
-    var grid = $('.reviews-static', section);
-    var cards = grid ? $$('.rv', grid) : [];
-    if (!cards.length) return function () {};
-    var idx = cards.map(function (_, i) { return i; });
-    var a = cards.length < 4 ? idx : idx.filter(function (i) { return i % 2 === 0; });
-    var b = cards.length < 4 ? [] : idx.filter(function (i) { return i % 2 === 1; });
-    var rows = [a, b].filter(function (ids) { return ids.length; }).map(function (ids, r) {
-      var set = ids.slice();
-      while (set.length < 6) set = set.concat(ids);
-      set = set.concat(set);   // two copies, so the loop is seamless
-      var row = document.createElement('div');
-      row.className = 'rv-row' + (r ? ' rev' : '');
-      row.setAttribute('aria-hidden', 'true');
-      set.forEach(function (i) { row.appendChild(cards[i].cloneNode(true)); });
-      grid.parentNode.insertBefore(row, grid);
-      return row;
-    });
-    grid.classList.add('sr-only');
-    return function () { rows.forEach(function (r) { r.remove(); }); grid.classList.remove('sr-only'); };
-  }
 
   /* =====================================================================
      2. GEOMETRY: hero flight and journey trail, measured from the layout
@@ -147,7 +128,7 @@
     var journey = $('.journey');
     var W = journey.offsetWidth, H = journey.offsetHeight;
     var nodes = $$('.node-badge').map(function (n) { return centerWithin(n, journey); });
-    var m = $('#manifesto');
+    var m = $('.manifesto');
     var mY = offsetWithin(m, journey).y + m.offsetHeight * 0.45;
     var startX = mobile ? nodes[0].x : W / 2;
     var pts = [{ x: startX, y: 0 }, { x: mobile ? startX : W * 0.9, y: mY }].concat(nodes);
@@ -206,15 +187,84 @@
   }
 
   /* Lenis smooth scrolling (mouse/trackpad only; touch keeps native scrolling) */
+  var lenis = null;
   function startLenis() {
     if (DEBUG || !window.Lenis || matchMedia('(pointer: coarse)').matches) return null;
-    var lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
     lenis.on('scroll', ScrollTrigger.update);
     var tick = function (t) { lenis.raf(t * 1000); };
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-    return function () { gsap.ticker.remove(tick); gsap.ticker.lagSmoothing(500, 33); lenis.destroy(); };
+    return function () { gsap.ticker.remove(tick); gsap.ticker.lagSmoothing(500, 33); lenis.destroy(); lenis = null; };
   }
+
+  /* THE in-page scroll helper, used by every #link on the page (nav, hero buttons,
+     tool index, skip link, brand). The fixed nav's height is the target's CSS
+     scroll-margin-top, so both ways land in the same place:
+     - mouse (Lenis running): Lenis scrolls to the target's top minus that margin
+     - touch, or no Lenis: the browser's own smooth scrollIntoView, which applies it
+     Without JavaScript the links are plain anchors and CSS still applies the margin. */
+  function scrollToTarget(el, instant) {
+    if (!el.matches('a, button, input, textarea, select, [tabindex]')) el.setAttribute('tabindex', '-1');
+    el.focus({ preventScroll: true });   // keyboard and screen-reader users continue from the target
+    if (lenis) {
+      var margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      lenis.scrollTo(el.getBoundingClientRect().top + window.scrollY - margin, { immediate: !!instant, duration: 1.2 });
+    } else {
+      el.scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || root.classList.contains('editing')) return;
+    var target = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+    if (!target) return;
+    e.preventDefault();
+    scrollToTarget(target);
+  });
+
+  /* =====================================================================
+     BOOKING: the Calendly calendar loads only when asked (privacy: no request
+     to Calendly and no cookies before the click). The button is a real link to
+     the calendar, so without JavaScript it opens it in a new tab instead.
+     ===================================================================== */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.book-load');
+    if (!btn || root.classList.contains('editing')) return;
+    var box = btn.closest('.book-embed');
+    e.preventDefault();
+    var frame = document.createElement('iframe');
+    frame.className = 'book-frame';
+    frame.src = box.getAttribute('data-embed') + '&embed_domain=' + encodeURIComponent(location.hostname);
+    frame.title = box.getAttribute('data-title');
+    frame.setAttribute('loading', 'lazy');
+    box.replaceChildren(frame);
+    box.classList.add('is-loaded');
+    box.closest('.book-card').classList.add('is-open');
+    frame.focus();
+    if (hasGsap) ScrollTrigger.refresh();   // the page grew: re-measure the scroll animations below
+  });
+
+  /* =====================================================================
+     REVIEWS: phones show the first 4, then "Show more reviews" (CSS shows the
+     button and hides the rest only on small screens, and only once this has
+     run, so without JavaScript every review is there)
+     ===================================================================== */
+  var REVIEWS_SHOWN = 4;
+  function collapseReviews() {
+    var grid = $('.rv-grid');
+    if (!grid) return;
+    grid.classList.toggle('is-collapsed', !root.classList.contains('editing') && $$('.rv', grid).length > REVIEWS_SHOWN);
+  }
+  document.addEventListener('click', function (e) {
+    var more = e.target.closest && e.target.closest('.rv-more');
+    if (!more) return;
+    var grid = $('.rv-grid');
+    grid.classList.remove('is-collapsed');
+    var next = $$('.rv', grid)[REVIEWS_SHOWN];
+    if (next) { next.setAttribute('tabindex', '-1'); next.focus(); }
+    if (hasGsap) ScrollTrigger.refresh();
+  });
 
   /* =====================================================================
      3. HOVER INTERACTIONS (all removed again by cleanup)
@@ -264,7 +314,7 @@
     on(window, 'pointermove', function (e) {
       rx(e.clientX); ry(e.clientY); dx(e.clientX); dy(e.clientY);
       root.classList.add('has-pointer');
-      ring.classList.toggle('is-big', !!(e.target.closest && e.target.closest('a, button, .rv, .chapter-panel, .step')));
+      ring.classList.toggle('is-big', !!(e.target.closest && e.target.closest('a, button, .rv, .win, .chapter-panel, .step, .m-service')));
     }, offs);
 
     // magnetic buttons and chips
@@ -316,7 +366,6 @@
       $$('[data-float]').forEach(function (el) { offs.push(words(el)); });
       var man = manifestoWords($('.manifesto-text'));
       offs.push(man.undo);
-      offs.push(marquee($('#reviews')));
 
       var stopLenis = startLenis();
       var stage = $('.hero-stage'), paper = $('.paper'), pieces = $$('.paper .piece');
@@ -426,7 +475,7 @@
         var panel = $('.chapter-panel', ch);
         gsap.fromTo(panel, { y: 50, rotation: ch.classList.contains('is-flip') ? -2 : 2 }, { y: 0, rotation: 0, ease: 'none',
           scrollTrigger: { trigger: panel, start: 'top bottom', end: 'center center', scrub: true } });
-        var mock = M[ch.id.replace('tool-', '')];
+        var mock = M[ch.getAttribute('data-mock')];
         if (mock && mock.animate) {
           var tl = gsap.timeline({ defaults: { ease: 'none' },
             scrollTrigger: { trigger: panel, start: 'top 78%', end: 'bottom 72%', scrub: 0.6, invalidateOnRefresh: true } });
@@ -434,12 +483,23 @@
         }
       });
 
+      /* ---- 1:1 expert guidance: the red line draws through the steps as you scroll ---- */
+      gsap.from(['.m-kicker', '.mentoring .section-title', '.m-intro'], { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '.mentoring', start: 'top 75%' } });
+      gsap.fromTo('.m-seg', { scaleY: 0 }, { scaleY: 1, ease: 'none', stagger: 0.5, scrollTrigger: { trigger: '.m-steps', start: 'top 70%', end: 'bottom 60%', scrub: 0.6 } });
+      $$('.m-step').forEach(function (st) {
+        ScrollTrigger.create({ trigger: st, start: 'top 70%', end: 'max', toggleClass: { targets: st, className: 'is-reached' } });
+      });
+      gsap.from('.m-service', { y: 24, opacity: 0, stagger: 0.06, duration: 0.5, ease: 'power3.out', scrollTrigger: { trigger: '.m-services', start: 'top 85%' } });
+      gsap.from('.book-card', { y: 60, rotation: 2, opacity: 0, duration: 0.9, ease: 'power3.out', scrollTrigger: { trigger: '.book-card', start: 'top 85%' } });
+
       /* ---- reviews, how it works, final call to action ---- */
-      gsap.from('.reviews-head > *', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '#reviews', start: 'top 80%' } });
-      if ($('.rv-row')) gsap.from('.rv-row', { opacity: 0, stagger: 0.15, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: '#reviews', start: 'top 75%' } });
+      gsap.from('.reviews-head > *', { y: 30, opacity: 0, stagger: 0.1, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '.reviews', start: 'top 80%' } });
+      $$('.rv, .win').forEach(function (card, i) {
+        gsap.from(card, { y: 36, opacity: 0, duration: 0.6, delay: (i % 3) * 0.06, ease: 'power3.out', scrollTrigger: { trigger: card, start: 'top 92%' } });
+      });
       gsap.from('.step', { y: 40, opacity: 0, stagger: 0.12, duration: 0.7, ease: 'power3.out', scrollTrigger: { trigger: '.steps', start: 'top 85%' } });
-      gsap.from('.cta-mascot', { y: 60, rotation: -12, scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(1.6)', scrollTrigger: { trigger: '#cta', start: 'top 75%' } });
-      gsap.from(['.cta-title', '.cta-sub', '.cta-actions'], { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '#cta', start: 'top 70%' } });
+      gsap.from('.cta-mascot', { y: 60, rotation: -12, scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.cta', start: 'top 75%' } });
+      gsap.from(['.cta-title', '.cta-sub', '.cta-actions'], { y: 30, opacity: 0, stagger: 0.1, duration: 0.8, ease: 'power3.out', scrollTrigger: { trigger: '.cta', start: 'top 70%' } });
 
       interactions(offs);
 
@@ -459,6 +519,7 @@
   function syncPage() {
     var year = $('.copy-year');
     if (year) year.textContent = new Date().getFullYear();
+    collapseReviews();
   }
 
   /* stop motion, optionally change the page, start again.
@@ -497,6 +558,9 @@
     build();
     if (!hasGsap) return;
     ScrollTrigger.refresh();
+    // opened with #section in the address: the pinned hero changed the layout, so land again
+    var hashTarget = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (hashTarget) scrollToTarget(hashTarget, true);
     if (window.EDUSPACE_DEV === false || !DEBUG) return;   // production: always returns here
     var params = new URLSearchParams(location.search);
     if (DEBUG_P) { if (heroTL) heroTL.progress(parseFloat(params.get('p'))); return; }
