@@ -184,7 +184,7 @@ html.motion .nav-links a:hover, html.motion .nav .btn-sm:hover { animation: hop 
 .hero-stage {
   position: relative; overflow: hidden; background: var(--white);
   min-height: 100vh; min-height: 100svh;
-  display: flex; align-items: center;
+  display: flex; align-items: safe center;   /* safe: when space runs out it starts below the nav, never under it */
   padding: 84px var(--gutter) 48px calc(var(--margin-x) + 36px);
 }
 .ruled {
@@ -232,15 +232,6 @@ html.motion .accent .ch:hover { color: var(--black); }
 
 .hero-art { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 22px; }
 .proof, .sheet { position: relative; z-index: 3; }
-/* Desktop: the badge is one line, wider than the sheet's column, so it gets its own row at the
-   top of the hero, ending at the sheet's right edge; the headline and the sheet sit below it */
-@media (min-width: 900px) {
-  .hero-grid { grid-template-areas: "proof proof" "copy art"; row-gap: clamp(18px, 3vh, 32px); }
-  .hero-art { display: contents; }
-  .hero-copy { grid-area: copy; }
-  .proof { grid-area: proof; justify-self: end; }
-  .sheet { grid-area: art; justify-self: center; }
-}
 /* "Worked with 3,000+ job seekers globally": a pulsing red dot and the whole sentence in
    big bold type, the number in red and a little larger (it counts up from 0, main.js).
    One line on desktop and tablets; on phones it may wrap only after the number. */
@@ -279,6 +270,21 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
   display: flex; align-items: flex-end; gap: 4px; transform: rotate(-6deg);
 }
 .note-sheet svg { width: 40px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: -18px; }
+/* Desktop: two equal columns; the badge sits right above the sheet, centred on it, on one line.
+   Everything is sized by the screen's height as well as its width, so the whole hero fits short
+   laptop windows (it never slides under the nav or off the bottom). The badge's text size follows
+   its column's width (cqi), from 30px down to what still fits on one line. */
+@media (min-width: 900px) {
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hero-title { font-size: clamp(50px, min(7.4vw, 13svh), 118px); }
+  .hero-art { container: hero-art / inline-size; align-items: center; gap: clamp(16px, 3.4svh, 30px); }
+  .proof { --proof-size: clamp(24px, calc((100cqi - 76px) / 18.4), 30px); }
+  /* a column too narrow for one line at 24px (iPad landscape, small laptops): two lines,
+     breaking only after "3,000+" */
+  .proof-text { white-space: normal; }
+  .paper { width: min(380px, 30vw, 40svh); }
+}
+@container hero-art (min-width: 520px) { .proof-text { white-space: nowrap; } }
 
 .hero-trail, .scroll-cue { display: none; }
 .hero-trail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
@@ -898,7 +904,7 @@ html.editing body { padding-bottom: 140px; }
 }
 /* tablets: the stacked hero sits in the middle of the taller screen */
 @media (min-width: 600px) and (max-width: 899px) {
-  .hero-stage { align-items: center; }
+  .hero-stage { align-items: safe center; }
   .hero-art { gap: 22px; }
 }
 @media (max-width: 599px) {
