@@ -267,7 +267,8 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
 .sd-red { fill: var(--red); }
 .sd-avatar { fill: var(--white); stroke: var(--red); stroke-width: 1.5; }
 .note-sheet {
-  position: absolute; top: 8%; left: -24%; color: var(--red); font-size: 30px;
+  /* "your resume": just left of the sheet (its right end touches the sheet), never under it */
+  position: absolute; top: 8%; right: calc(100% - 6px); white-space: nowrap; color: var(--red); font-size: 30px;
   display: flex; align-items: flex-end; gap: 4px; transform: rotate(-6deg);
 }
 .note-sheet svg { width: 40px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: -18px; }
@@ -280,7 +281,8 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
      (that line is 1.5 x its font size tall; the one-line badge is about 1.82 x its text size + 14px) */
   .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .hero-title { font-size: clamp(50px, min(7.4vw, 13svh), 118px); }
-  .hero-art { container: hero-art / inline-size; align-items: center; gap: clamp(16px, 3.4svh, 30px); }
+  /* the sheet sits a little lower under the badge (more space on taller screens) */
+  .hero-art { container: hero-art / inline-size; align-items: center; gap: clamp(36px, 8svh, 72px); }
   .proof {
     --proof-size: clamp(24px, calc((100cqi - 76px) / 18.4), 30px);
     margin-top: calc(var(--hello-size) * .75 - (var(--proof-size) * 1.82 + 14px) / 2);
@@ -884,7 +886,7 @@ html.editing body { padding-bottom: 140px; }
   .sheet { align-self: flex-end; }
   .paper { width: min(190px, 36vw, 15svh); }
   /* the note sits just left of the sheet, whatever the sheet's size */
-  .note-sheet { font-size: 22px; left: auto; right: calc(100% - 6px); top: 14%; white-space: nowrap; }
+  .note-sheet { font-size: 22px; top: 14%; }
   .note-gap { font-size: 24px; }
   .btn { font-size: 18px; padding: 13px 20px; }
 
