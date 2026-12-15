@@ -230,16 +230,27 @@ html.motion .nav-links a:hover, html.motion .nav .btn-sm:hover { animation: hop 
 html.motion .ch:hover { translate: 0 -.12em; color: var(--red); }
 html.motion .accent .ch:hover { color: var(--black); }
 
-.hero-art { position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 34px; }
-.sheet { position: relative; }
-/* "3,000+ job seekers worked with globally": a pulsing red dot, the big red number (it
-   counts up from 0, main.js) and its label beside it, on a rounded white card */
+.hero-art { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 22px; }
+.proof, .sheet { position: relative; z-index: 3; }
+/* Desktop: the badge is one line, wider than the sheet's column, so it gets its own row at the
+   top of the hero, ending at the sheet's right edge; the headline and the sheet sit below it */
+@media (min-width: 900px) {
+  .hero-grid { grid-template-areas: "proof proof" "copy art"; row-gap: clamp(18px, 3vh, 32px); }
+  .hero-art { display: contents; }
+  .hero-copy { grid-area: copy; }
+  .proof { grid-area: proof; justify-self: end; }
+  .sheet { grid-area: art; justify-self: center; }
+}
+/* "Worked with 3,000+ job seekers globally": a pulsing red dot and the whole sentence in
+   big bold type, the number in red and a little larger (it counts up from 0, main.js).
+   One line on desktop and tablets; on phones it may wrap only after the number. */
 .proof {
-  --proof-num: clamp(36px, 3.3vw, 48px);
-  display: inline-flex; align-items: center; gap: 14px; margin: 0; padding: 12px 22px 12px 18px;
+  --proof-size: clamp(28px, 2.2vw, 32px);           /* the sentence */
+  --proof-num-size: calc(var(--proof-size) * 1.15);  /* "3,000+" */
+  display: inline-flex; align-items: center; gap: 14px; margin: 0; padding: 14px 26px 14px 20px;
   border-radius: 22px; background: var(--white); border: 1.5px solid var(--line);
   box-shadow: 0 18px 36px -22px rgba(0, 0, 0, .45);
-  color: var(--black); font-family: var(--font);
+  color: var(--black); font: 700 var(--proof-size)/1.15 var(--font); letter-spacing: -.025em;
 }
 .proof::before {
   content: ""; flex: none; width: 13px; height: 13px; border-radius: 50%; background: var(--red);
@@ -248,10 +259,11 @@ html.motion .accent .ch:hover { color: var(--black); }
 html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
 @keyframes proof-pulse { 0% { box-shadow: 0 0 0 0 rgba(188, 8, 8, .5); } 70%, 100% { box-shadow: 0 0 0 12px rgba(188, 8, 8, 0); } }
 .proof-num {
-  font-size: var(--proof-num); font-weight: 800; line-height: 1; letter-spacing: -.04em;
+  font-size: var(--proof-num-size); font-weight: 800; line-height: 1; letter-spacing: -.035em;
   color: var(--red); white-space: nowrap; font-variant-numeric: tabular-nums;
 }
-.proof-label { max-width: 12ch; font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.proof-lead, .proof-after { white-space: nowrap; }   /* phones: the only break is after the number */
+@media (min-width: 600px) { .proof-text { white-space: nowrap; } }
 .paper {
   width: min(380px, 30vw); aspect-ratio: 1;
   transform: rotate(6deg); filter: drop-shadow(0 22px 26px rgba(128, 4, 4, .22));
@@ -846,19 +858,21 @@ html.editing body { padding-bottom: 140px; }
 @media (max-width: 899px) {
   :root { --margin-x: 26px; }
   .ruled::before { display: none; }
-  .hero-stage { padding: 80px var(--gutter) 32px calc(var(--margin-x) + 22px); align-items: flex-start; }
+  .hero-stage { padding: 72px var(--gutter) 32px calc(var(--margin-x) + 22px); align-items: flex-start; }
   .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .hero-title { font-size: clamp(46px, 13vw, 76px); }
   .hero-sub { margin-bottom: 16px; }
   /* after the buttons: the badge on the left, the sheet beside it on the right (one row,
      so the whole hero fits a phone's screen). The sheet also shrinks with the screen's
      height for short phones; its "your resume" note sits above it. */
-  .hero-art { flex-direction: row; align-items: center; justify-content: space-between; gap: 12px; padding: 40px 2vw 0 0; }
-  .paper { width: min(190px, 36vw, 19svh); }
-  .proof { --proof-num: 34px; padding: 10px 18px 10px 14px; gap: 12px; }
-  .note-sheet { font-size: 22px; left: -34%; top: -30px; }
+  .hero-art { gap: 10px; padding-right: 2vw; }
+  .proof { align-self: flex-start; --proof-size: 26px; padding: 12px 22px 12px 16px; gap: 12px; }
+  .sheet { align-self: flex-end; }
+  .paper { width: min(190px, 36vw, 15svh); }
+  /* the note sits just left of the sheet, whatever the sheet's size */
+  .note-sheet { font-size: 22px; left: auto; right: calc(100% - 6px); top: 14%; white-space: nowrap; }
   .note-gap { font-size: 24px; }
-  .btn { font-size: 18px; padding: 14px 20px; }
+  .btn { font-size: 18px; padding: 13px 20px; }
 
   /* the trail runs down a left lane; text sits to its right */
   .manifesto { text-align: left; padding-left: 72px; }
@@ -885,11 +899,11 @@ html.editing body { padding-bottom: 140px; }
 /* tablets: the stacked hero sits in the middle of the taller screen */
 @media (min-width: 600px) and (max-width: 899px) {
   .hero-stage { align-items: center; }
+  .hero-art { gap: 22px; }
 }
 @media (max-width: 599px) {
-  /* the badge's label goes under the number, so the sheet fits beside it */
-  .proof { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; gap: 6px 10px; padding: 12px 16px 12px 14px; }
-  .proof-label { grid-column: 1 / -1; max-width: 13ch; }
+  /* phones: the sentence at 23px, two lines at most ("Worked with 3,000+" / "job seekers globally") */
+  .proof { --proof-size: 23px; padding: 12px 18px 12px 14px; }
   /* "scroll to fly" sits under the text column, clear of the sheet on the right */
   html.motion .scroll-cue { left: calc(var(--margin-x) + 22px); transform: none; align-items: flex-start; }
   .mk { padding: 1.2em; }

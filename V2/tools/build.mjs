@@ -151,10 +151,12 @@ function checkContent() {
   button('hero.primary', C.hero.primary);
   button('hero.secondary', C.hero.secondary);
   C.tools.forEach((t, i) => { if (t.link) linkRef(`tools[${i}] (${t.short || t.id})`, t); });
-  // the hero's proof badge: { number, text }, read together as one sentence; the number counts up
+  // the hero's proof badge: { before, number, after }, read as one sentence; the number counts up
   const pr = C.hero.proof || {};
   if (typeof pr !== 'object' || !/\d/.test(String(pr.number || ''))) errors.push('hero.proof.number must be a number such as "3,000+"');
-  if (typeof pr.text !== 'string' || !pr.text.trim()) errors.push('hero.proof.text is empty (the words next to the number, e.g. "job seekers worked with globally")');
+  for (const f of ['before', 'after']) if (typeof pr[f] !== 'string' || !pr[f].trim()) errors.push(`hero.proof.${f} is empty (the badge reads before + number + after, e.g. "Worked with" 3,000+ "job seekers globally")`);
+  const prExtra = Object.keys(pr).filter((k) => !['before', 'number', 'after'].includes(k));
+  if (prExtra.length) errors.push(`hero.proof: unknown field(s) ${prExtra.join(', ')}; the badge is { before, number, after }`);
   // reviews (the ribbon): { name, role, rating 1-5, quote }; visa wins (the Reviews section): { source, quote }
   const items = (C.reviews && C.reviews.items) || [];
   const winItems = (C.reviews.wins && C.reviews.wins.items) || [];

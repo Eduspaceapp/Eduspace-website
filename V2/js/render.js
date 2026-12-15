@@ -112,10 +112,14 @@
           '</div>' +
           // the proof badge sits above the sheet; in the source it follows the buttons, so on
           // phones (one column) it shows right after them and screen readers meet it there.
-          // One sentence: "3,000+ job seekers worked with globally" (main.js counts the number up)
+          // One sentence, in order: before, number, after ("Worked with 3,000+ job seekers globally").
+          // .proof-lead ("Worked with 3,000+") and .proof-after each stay on one line, so on phones
+          // the only break is right after the number; main.js counts the number up
           '<div class="hero-art">' +
-            (h.proof ? '<p class="proof"><b class="proof-num"' + K('hero.proof.number') + '>' + T('hero.proof.number') + '</b> ' +
-              '<span class="proof-label"' + K('hero.proof.text') + '>' + T('hero.proof.text') + '</span></p>' : '') +
+            (h.proof ? '<p class="proof"><span class="proof-text"><span class="proof-lead">' +
+              '<span' + K('hero.proof.before') + '>' + T('hero.proof.before') + '</span> ' +
+              '<b class="proof-num"' + K('hero.proof.number') + '>' + T('hero.proof.number') + '</b></span> ' +
+              '<span class="proof-after"' + K('hero.proof.after') + '>' + T('hero.proof.after') + '</span></span></p>' : '') +
             '<div class="sheet" aria-hidden="true">' +
             '<span class="hand note-sheet">' + esc(h.sheetNote) + ' <svg viewBox="0 0 40 30"><path d="M2 4 C 18 2, 30 10, 34 24 M27 19 L34 25 L37 16"/></svg></span>' +
             '<div class="paper"><svg viewBox="0 0 200 200" focusable="false">' +

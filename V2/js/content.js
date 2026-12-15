@@ -63,9 +63,9 @@ window.EDUSPACE_CONTENT = {
     sub: 'Every career tool you need to go from a blank page to your first interview, all in one place.',
     primary: { label: 'Find my starting point', link: 'assessment' },   // opens the assessment in the same tab
     secondary: { label: 'See the tools', to: 'resume-builder' },
-    // The badge above the resume sheet (after the buttons on phones): the big red number,
-    // then its label. Screen readers hear "3,000+ job seekers worked with globally" once.
-    // The number counts up from 0 when the page opens.
+    // The badge above the resume sheet (after the buttons on phones and tablets), read as one
+    // sentence: before + number + after = "Worked with 3,000+ job seekers globally".
+    // The number is in red and counts up from 0 when the page opens.
     proof: { before: 'Worked with', number: '3,000+', after: 'job seekers globally' },
     sheetNote: 'your resume',
     gapNote: 'all in one place!',

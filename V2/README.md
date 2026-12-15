@@ -26,7 +26,7 @@ All text and links are in `js/content.js`. Change it, then build and upload agai
 
 - Booking link: `links.booking` (a `https://meetings.hubspot.com/...` link)
 - Assessment link: `links.assessment` (a `https://eduspace.app/...` link)
-- Hero badge: `hero.proof` as `{ number: '3,000+', text: 'job seekers worked with globally' }`
+- Hero badge: `hero.proof` as `{ before: 'Worked with', number: '3,000+', after: 'job seekers globally' }`
 - Nav links (desktop bar and phone menu): `nav`
 - Reviews (the cards in the red ribbon): add to `reviews.items` as
   `{ name: 'First Last', role: 'Role', rating: 5, quote: 'Their words.' }`.
