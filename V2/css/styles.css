@@ -232,7 +232,10 @@ html.motion .ch:hover { translate: 0 -.12em; color: var(--red); }
 html.motion .accent .ch:hover { color: var(--black); }
 
 .hero-art { position: relative; z-index: 3; display: flex; flex-direction: column; gap: 22px; }
-.proof, .sheet { position: relative; z-index: 3; }
+.proof { position: relative; z-index: 3; }
+/* the resume sheet's wrapper: exactly the paper's size (--sheet-w), so everything placed in it
+   (the "your resume" note) is placed and sized relative to the sheet (cqi = 1% of its width) */
+.sheet { --sheet-w: min(380px, 30vw); position: relative; z-index: 3; width: var(--sheet-w); container-type: inline-size; }
 /* "Worked with 3,000+ job seekers globally": a pulsing red dot and the whole sentence in
    big bold type, the number in red and a little larger (it counts up from 0, main.js).
    One line on desktop and tablets; on phones it may wrap only after the number. */
@@ -257,7 +260,7 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
 .proof-lead, .proof-after { white-space: nowrap; }   /* phones: the only break is after the number */
 @media (min-width: 600px) { .proof-text { white-space: nowrap; } }
 .paper {
-  width: min(380px, 30vw); aspect-ratio: 1;
+  width: 100%; aspect-ratio: 1;
   transform: rotate(6deg); filter: drop-shadow(0 22px 26px rgba(128, 4, 4, .22));
 }
 .paper svg { display: block; width: 100%; height: 100%; overflow: visible; }
@@ -267,11 +270,16 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
 .sd-red { fill: var(--red); }
 .sd-avatar { fill: var(--white); stroke: var(--red); stroke-width: 1.5; }
 .note-sheet {
-  /* "your resume": just left of the sheet (its right end touches the sheet), never under it */
-  position: absolute; top: 8%; right: calc(100% - 6px); white-space: nowrap; color: var(--red); font-size: 30px;
-  display: flex; align-items: flex-end; gap: 4px; transform: rotate(-6deg);
+  /* "your resume" + arrow, placed in sheet units: the paper drawing starts 20% in from the
+     wrapper's left edge (x 40 of its 200-wide viewBox), so the note ends just left of that,
+     and its arrow tip lands by the logo near the sheet's top-left corner. Text and arrow
+     scale with the sheet (em units); its size follows the sheet too, from the "scroll to fly"
+     note's 24px up to 30px. */
+  position: absolute; right: calc(80% - 1.5cqi); top: calc(14% - 1.17em); white-space: nowrap;
+  color: var(--red); font-size: clamp(var(--note-min, 24px), 9cqi, 30px); line-height: 1;
+  display: flex; align-items: flex-end; gap: .13em; transform: rotate(-6deg);
 }
-.note-sheet svg { width: 40px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: -18px; }
+.note-sheet svg { width: 1.33em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; margin-bottom: -.6em; }
 /* Desktop: two equal columns; the badge sits right above the sheet, centred on it, on one line.
    Everything is sized by the screen's height as well as its width, so the whole hero fits short
    laptop windows (it never slides under the nav or off the bottom). The badge's text size follows
@@ -290,7 +298,7 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
   /* a column too narrow for one line at 24px (iPad landscape, small laptops): two lines,
      breaking only after "3,000+" */
   .proof-text { white-space: normal; }
-  .paper { width: min(380px, 30vw, 40svh); }
+  .sheet { --sheet-w: min(380px, 30vw, 40svh); }
 }
 @container hero-art (min-width: 520px) { .proof-text { white-space: nowrap; } }
 /* the two-line badge (narrow column) is about 3 x its text size + 14px tall: keep its middle on the "Hi" line */
@@ -884,9 +892,7 @@ html.editing body { padding-bottom: 140px; }
   .hero-art { gap: 10px; padding-right: 2vw; }
   .proof { align-self: flex-start; --proof-size: 26px; padding: 12px 22px 12px 16px; gap: 12px; }
   .sheet { align-self: flex-end; }
-  .paper { width: min(190px, 36vw, 15svh); }
-  /* the note sits just left of the sheet, whatever the sheet's size */
-  .note-sheet { font-size: 22px; top: 14%; }
+  .sheet { --sheet-w: min(190px, 36vw, 15svh); }
   .note-gap { font-size: 24px; }
   .btn { font-size: 18px; padding: 13px 20px; }
 
@@ -920,6 +926,8 @@ html.editing body { padding-bottom: 140px; }
 @media (max-width: 599px) {
   /* phones: the sentence at 23px, two lines at most ("Worked with 3,000+" / "job seekers globally") */
   .proof { --proof-size: 23px; padding: 12px 18px 12px 14px; }
+  /* the sheet is small here, so the "your resume" note may go a little below 24px to clear the badge */
+  .note-sheet { --note-min: 18px; }
   /* "scroll to fly" sits under the text column, clear of the sheet on the right */
   html.motion .scroll-cue { left: calc(var(--margin-x) + 22px); transform: none; align-items: flex-start; }
   .mk { padding: 1.2em; }
