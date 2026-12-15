@@ -32,7 +32,8 @@
   --gutter: clamp(16px, 4vw, 48px);
   --margin-x: clamp(40px, 6vw, 96px);
   --max: 1200px;
-  --sec: clamp(40px, 6vh, 72px);   /* the one vertical rhythm for sections: keep it small */
+  --sec: clamp(40px, 6vh, 72px);
+  --hello-size: clamp(26px, 2.4vw, 34px);   /* "Hi, future you!" (the desktop badge lines up with it) */   /* the one vertical rhythm for sections: keep it small */
   color-scheme: light;
 }
 
@@ -211,7 +212,7 @@ html.motion .nav-links a:hover, html.motion .nav .btn-sm:hover { animation: hop 
   display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 32px; align-items: center;
 }
 .hero-copy { position: relative; z-index: 2; }
-.hero-hello { color: var(--red); font-size: clamp(26px, 2.4vw, 34px); margin: 0 0 2px; display: inline-block; transform: rotate(-2deg); }
+.hero-hello { color: var(--red); font-size: var(--hello-size); margin: 0 0 2px; display: inline-block; transform: rotate(-2deg); }
 .hero-title {
   margin: 0 0 18px; color: var(--black);
   font-size: clamp(50px, 7.4vw, 118px); line-height: .94; letter-spacing: -.045em; font-weight: 800;
@@ -275,16 +276,23 @@ html.motion .proof::before { animation: proof-pulse 2s ease-out infinite; }
    laptop windows (it never slides under the nav or off the bottom). The badge's text size follows
    its column's width (cqi), from 30px down to what still fits on one line. */
 @media (min-width: 900px) {
-  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  /* both columns start at the top; the badge's middle lines up with the "Hi, future you!" line
+     (that line is 1.5 x its font size tall; the one-line badge is about 1.82 x its text size + 14px) */
+  .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
   .hero-title { font-size: clamp(50px, min(7.4vw, 13svh), 118px); }
   .hero-art { container: hero-art / inline-size; align-items: center; gap: clamp(16px, 3.4svh, 30px); }
-  .proof { --proof-size: clamp(24px, calc((100cqi - 76px) / 18.4), 30px); }
+  .proof {
+    --proof-size: clamp(24px, calc((100cqi - 76px) / 18.4), 30px);
+    margin-top: calc(var(--hello-size) * .75 - (var(--proof-size) * 1.82 + 14px) / 2);
+  }
   /* a column too narrow for one line at 24px (iPad landscape, small laptops): two lines,
      breaking only after "3,000+" */
   .proof-text { white-space: normal; }
   .paper { width: min(380px, 30vw, 40svh); }
 }
 @container hero-art (min-width: 520px) { .proof-text { white-space: nowrap; } }
+/* the two-line badge (narrow column) is about 3 x its text size + 14px tall: keep its middle on the "Hi" line */
+@container hero-art (max-width: 519.98px) { .proof { margin-top: calc(var(--hello-size) * .75 - (var(--proof-size) * 3 + 14px) / 2); } }
 
 .hero-trail, .scroll-cue { display: none; }
 .hero-trail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
